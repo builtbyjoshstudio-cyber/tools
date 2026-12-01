@@ -36,6 +36,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var logoClear = document.getElementById("logo-clear");
   var logoStatus = document.getElementById("logo-status");
   var printBtn = document.getElementById("print-btn");
+  var stickyPrintBtn = document.getElementById("sticky-print-btn");
+  var stickyTotal = document.getElementById("sticky-total");
+  var adjSummary = document.getElementById("adj-summary");
+  var undoToast = document.getElementById("undo-toast");
   var exampleNote = document.getElementById("example-note");
   var exampleClear = document.getElementById("example-clear");
 
@@ -78,18 +82,65 @@ document.addEventListener("DOMContentLoaded", function () {
   function roundCur(n) { var m = Math.pow(10, dp()); var r = Math.round(Number((Math.abs(n) * m).toPrecision(15))) / m; return n < 0 && r ? -r : r; }
 
   // ---------- line items ----------
-  function addItem(desc, qty, rate) {
+  var undoState = null;
+  var undoTimer = null;
+
+  function hideUndo() {
+    clearTimeout(undoTimer);
+    undoState = null;
+    if (undoToast) {
+      undoToast.hidden = true;
+      undoToast.innerHTML = "";
+    }
+  }
+
+  function buildItemRow(desc, qty, rate) {
     var row = document.createElement("div");
     row.className = "item-row";
     row.innerHTML =
-      '<input type="text"   class="form-input it-desc" aria-label="Description" placeholder="Description" value="' + esc(desc || "") + '">' +
-      '<input type="number" class="form-input it-qty"  aria-label="Qty" placeholder="Qty"  min="0" step="1"    inputmode="decimal" value="' + (qty != null ? qty : "") + '">' +
-      '<input type="number" class="form-input it-rate" aria-label="Rate" placeholder="Rate" min="0" step="0.01" inputmode="decimal" value="' + (rate != null ? rate : "") + '">' +
-      '<span class="it-amt">' + fmt(0) + '</span>' +
+      '<input type="text" class="form-input it-desc" aria-label="Description" placeholder="Description" value="' + esc(desc || "") + '">' +
+      '<div class="it-cell"><span class="it-m-lbl" aria-hidden="true">Qty</span><input type="number" class="form-input it-qty" aria-label="Qty" placeholder="Qty" min="0" step="1" inputmode="decimal" value="' + (qty != null ? qty : "") + '"></div>' +
+      '<div class="it-cell"><span class="it-m-lbl" aria-hidden="true">Rate</span><input type="number" class="form-input it-rate" aria-label="Rate" placeholder="Rate" min="0" step="0.01" inputmode="decimal" value="' + (rate != null ? rate : "") + '"></div>' +
+      '<div class="it-cell it-amt-cell"><span class="it-m-lbl" aria-hidden="true">Amount</span><span class="it-amt">' + fmt(0) + '</span></div>' +
       '<button type="button" class="it-remove" aria-label="Remove line">&times;</button>';
-    itemRows.appendChild(row);
-    row.querySelector(".it-remove").addEventListener("click", function () { row.remove(); render(); });
+    row.querySelector(".it-remove").addEventListener("click", function () {
+      var children = Array.prototype.slice.call(itemRows.children);
+      var idx = children.indexOf(row);
+      var removed = {
+        desc: row.querySelector(".it-desc").value,
+        qty: row.querySelector(".it-qty").value,
+        rate: row.querySelector(".it-rate").value,
+        index: idx
+      };
+      row.remove();
+      render();
+      if (undoToast && (removed.desc.trim() || removed.qty || removed.rate)) {
+        clearTimeout(undoTimer);
+        undoState = removed;
+        undoToast.innerHTML = '<span>Removed &ldquo;' + esc(removed.desc.trim() || "line item") + '&rdquo;.</span><button type="button" class="undo-btn">Undo</button>';
+        undoToast.hidden = false;
+        undoToast.querySelector(".undo-btn").addEventListener("click", function () {
+          if (!undoState) return;
+          var restoredRow = buildItemRow("", null, null);
+          var ins = restoredRow.querySelectorAll("input");
+          ins[0].value = undoState.desc;
+          ins[1].value = undoState.qty;
+          ins[2].value = undoState.rate;
+          var ref = itemRows.children[undoState.index] || null;
+          itemRows.insertBefore(restoredRow, ref);
+          hideUndo();
+          render();
+        });
+        undoTimer = setTimeout(hideUndo, 6000);
+      }
+    });
     row.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", render); });
+    return row;
+  }
+
+  function addItem(desc, qty, rate) {
+    var row = buildItemRow(desc, qty, rate);
+    itemRows.appendChild(row);
     render();
   }
 
@@ -162,6 +213,19 @@ document.addEventListener("DOMContentLoaded", function () {
     pv.ship.textContent = fmt(t.ship);
     pv.shipRow.style.display = t.ship > 0 ? "" : "none";
     pv.total.textContent = fmt(t.total);
+    if (stickyTotal) stickyTotal.textContent = fmt(t.total);
+    if (adjSummary) {
+      var adjBits = [];
+      var taxVal = Math.max(num(f.taxRate, 0), 0);
+      var discVal = Math.min(Math.max(num(f.discount, 0), 0), 100);
+      var shipVal = Math.max(num(f.shipping, 0), 0);
+      if (taxVal > 0) adjBits.push(taxVal + "% tax");
+      if (discVal > 0) adjBits.push(discVal + "% off");
+      if (shipVal > 0) adjBits.push(fmt(shipVal) + " ship");
+      adjSummary.textContent = adjBits.length
+        ? "Tax, discount & shipping (" + adjBits.join(" · ") + ")"
+        : "Tax, discount & shipping (optional)";
+    }
 
     var notes = f.notes.value.trim();
     pv.notes.innerHTML = nl2br(f.notes.value);
@@ -233,6 +297,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // ---------- print ----------
   printBtn.addEventListener("click", function () { window.print(); });
+  if (stickyPrintBtn) stickyPrintBtn.addEventListener("click", function () { window.print(); });
 
   // ---------- init ----------
   addItemBtn.addEventListener("click", function () { addItem(); });

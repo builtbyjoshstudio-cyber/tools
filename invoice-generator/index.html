@@ -248,7 +248,7 @@
         <span class="updated-date">Updated November 2026</span>
       </div>
       <h1>Invoice Generator</h1>
-      <p>Build a clean, professional invoice in your browser. Add your own 16:9 letterhead image — or just your business name — list your work, and print or save as PDF. No signup, and nothing you type or upload ever leaves your device.</p>
+      <p>Send a branded invoice in 60 seconds — no account wall, no watermarks, and no 3-invoice limit. Add your 16:9 letterhead (or business name), itemize your work and tax, and print or save as PDF while your invoice and letterhead stay on your device.</p>
     </header>
 
     <div class="layout">
@@ -257,17 +257,8 @@
       <div class="editor">
         <div class="glass type-card">
           <p id="example-note"><span>Example loaded: a sample design invoice with a 10% discount and 8% tax. Edit any field, or clear it to start your own.</span> <button type="button" id="example-clear">Clear example</button></p>
-          <div class="role">Letterhead</div>
-          <div class="logo-drop">
-            <label for="logo-input">Choose 16:9 image</label>
-            <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">
-            <div class="logo-meta">
-              <span id="logo-status">No letterhead — your business name will be used instead.</span>
-              <button type="button" id="logo-clear">Remove</button>
-            </div>
-          </div>
 
-          <div class="role" style="margin-top:20px;">Your business</div>
+          <div class="role">Your business</div>
           <div class="input-group"><label class="input-label" for="biz-name">Business name (used if no image)</label>
             <input type="text" id="biz-name" class="form-input" placeholder="Your Business Name"></div>
           <div class="input-group"><label class="input-label" for="biz-details">Your details (address, email, phone)</label>
@@ -295,18 +286,42 @@
           <div class="role" style="margin-top:20px;">Line items</div>
           <div class="item-head"><span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span></div>
           <div id="item-rows"></div>
+          <div id="undo-toast" class="undo-toast" role="status" aria-live="polite" hidden></div>
           <button type="button" id="add-item">+ Add line item</button>
 
-          <div class="role" style="margin-top:20px;">Adjustments</div>
-          <div class="grid-2">
-            <div class="input-group"><label class="input-label" for="tax-rate">Tax %</label><input type="number" id="tax-rate" class="form-input" value="0" min="0" step="0.1"></div>
-            <div class="input-group"><label class="input-label" for="discount">Discount %</label><input type="number" id="discount" class="form-input" value="0" min="0" max="100" step="0.1"></div>
-            <div class="input-group"><label class="input-label" for="shipping">Shipping / fee</label><input type="number" id="shipping" class="form-input" value="0" min="0" step="0.01"></div>
-          </div>
+          <details class="opt-drawer" id="letterhead-drawer">
+            <summary>Letterhead image (optional)</summary>
+            <div class="opt-body">
+              <div class="logo-drop">
+                <label for="logo-input">Choose 16:9 image</label>
+                <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">
+                <div class="logo-meta">
+                  <span id="logo-status">No letterhead — your business name will be used instead.</span>
+                  <button type="button" id="logo-clear">Remove</button>
+                </div>
+              </div>
+            </div>
+          </details>
 
-          <div class="role" style="margin-top:20px;" id="notes-label">Notes / payment terms</div>
-          <div class="input-group">
-            <textarea id="notes" aria-labelledby="notes-label" class="form-input" rows="3" placeholder="Payment due within 14 days. Bank transfer to…"></textarea></div>
+          <details class="opt-drawer" id="adj-drawer">
+            <summary id="adj-summary">Tax, discount &amp; shipping (8% tax &middot; 10% off)</summary>
+            <div class="opt-body">
+              <div class="grid-2">
+                <div class="input-group"><label class="input-label" for="tax-rate">Tax %</label><input type="number" id="tax-rate" class="form-input" value="0" min="0" step="0.1"></div>
+                <div class="input-group"><label class="input-label" for="discount">Discount %</label><input type="number" id="discount" class="form-input" value="0" min="0" max="100" step="0.1"></div>
+                <div class="input-group"><label class="input-label" for="shipping">Shipping / fee</label><input type="number" id="shipping" class="form-input" value="0" min="0" step="0.01"></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="opt-drawer" id="notes-drawer">
+            <summary id="notes-label">Notes / payment terms (optional)</summary>
+            <div class="opt-body">
+              <div class="input-group" style="margin-bottom:0;">
+                <textarea id="notes" aria-labelledby="notes-label" class="form-input" rows="3" placeholder="Payment due within 14 days. Bank transfer to…"></textarea>
+              </div>
+            </div>
+          </details>
 
           <button type="button" class="print-btn" id="print-btn">Print / Save as PDF</button>
         </div>
@@ -359,12 +374,20 @@
 
     </div>
 
+    <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+      <div class="msb-total"><span class="msb-lbl">Total</span><strong id="sticky-total">$0.00</strong></div>
+      <div class="msb-actions">
+        <a href="#invoice" class="msb-btn msb-preview">Preview</a>
+        <button type="button" class="msb-btn msb-print" id="sticky-print-btn">Print / PDF</button>
+      </div>
+    </div>
+
     <!-- FUNNEL → Business OS -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/creator-business-os.html" target="_blank" rel="noopener">
       <div class="eyebrow">After you send it</div>
       <h3>Creator Business OS</h3>
-      <p>This makes the invoice. Business OS runs everything around it — track which clients you've billed, what's been paid, and the projects behind each invoice, all in one Notion command center built for people running a business solo.</p>
-      <span class="go">See Business OS &rarr;</span>
+      <p>This makes the invoice. Business OS runs everything around it — track which clients you've billed, what's been paid, and the projects behind each invoice in one Notion CRM workspace. Works on free Notion &middot; Free Lite version included &middot; $19.99 one-time for the full workspace.</p>
+      <span class="go">Try Business OS (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

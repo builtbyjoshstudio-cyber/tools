@@ -261,72 +261,88 @@
       </div>
     </header>
 
-    <!-- INPUTS -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your income &amp; targets</div>
-      <div class="grid-2">
+    <div class="calc-layout">
+      <!-- INPUTS -->
+      <div class="glass type-card">
+        <p id="example-note"><span>Example loaded ($4,000/mo) — type your numbers to update live.</span> <button type="button" id="clear-example">Clear</button></p>
+        <div class="role">1. Your income</div>
         <div class="input-group">
           <label class="input-label" for="income">Monthly take-home income (after tax)</label>
           <input type="number" id="income" class="form-input" value="4000" min="0" step="100" inputmode="numeric">
         </div>
-        <div>
-          <span class="input-label">Target split (%) — adjust for your cost of living</span>
-          <div class="targets">
-            <div class="input-group"><label class="input-label" for="t-needs">Needs</label><input type="number" id="t-needs" class="form-input" value="50" min="0" max="100" step="1"></div>
-            <div class="input-group"><label class="input-label" for="t-wants">Wants</label><input type="number" id="t-wants" class="form-input" value="30" min="0" max="100" step="1"></div>
-            <div class="input-group"><label class="input-label" for="t-savings">Savings</label><input type="number" id="t-savings" class="form-input" value="20" min="0" max="100" step="1"></div>
-          </div>
-          <div class="target-note" id="target-sum-note">Targets total 100%.</div>
-        </div>
-      </div>
 
-      <div class="role" style="margin-top:22px;">2. What you actually spend each month</div>
-      <div class="grid-2">
+        <details class="target-drawer" id="target-drawer">
+          <summary id="target-summary">Customize target split (50 / 30 / 20)</summary>
+          <div class="target-drawer-body">
+            <div class="preset-row" role="group" aria-label="Target split presets">
+              <button type="button" class="preset-btn" data-split="50,30,20" aria-pressed="true">50 / 30 / 20</button>
+              <button type="button" class="preset-btn" data-split="60,30,10" aria-pressed="false">60 / 30 / 10</button>
+              <button type="button" class="preset-btn" data-split="70,20,10" aria-pressed="false">70 / 20 / 10</button>
+            </div>
+            <span class="input-label">Target split (%) — adjust for your cost of living</span>
+            <div class="targets">
+              <div class="input-group"><label class="input-label" for="t-needs">Needs</label><input type="number" id="t-needs" class="form-input" value="50" min="0" max="100" step="1"></div>
+              <div class="input-group"><label class="input-label" for="t-wants">Wants</label><input type="number" id="t-wants" class="form-input" value="30" min="0" max="100" step="1"></div>
+              <div class="input-group"><label class="input-label" for="t-savings">Savings</label><input type="number" id="t-savings" class="form-input" value="20" min="0" max="100" step="1"></div>
+            </div>
+            <div class="target-note" id="target-sum-note">Targets total 100%.</div>
+          </div>
+        </details>
+
+        <div class="role" style="margin-top:20px;">2. What you actually spend each month</div>
         <div class="input-group">
           <label class="input-label" for="a-needs">Needs ($/mo)</label>
           <input type="number" id="a-needs" class="form-input" value="2480" min="0" step="50" inputmode="numeric">
+          <span class="input-hint">Rent/mortgage, utilities, groceries, insurance, minimum debt</span>
         </div>
         <div class="input-group">
           <label class="input-label" for="a-wants">Wants ($/mo)</label>
           <input type="number" id="a-wants" class="form-input" value="1080" min="0" step="50" inputmode="numeric">
+          <span class="input-hint">Dining out, subscriptions, hobbies, travel</span>
         </div>
         <div class="input-group">
           <label class="input-label" for="a-savings">Savings &amp; extra debt ($/mo)</label>
           <input type="number" id="a-savings" class="form-input" value="320" min="0" step="50" inputmode="numeric">
+          <span class="input-hint">Emergency fund, retirement, extra debt paydown</span>
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-inputs">Reset to the example</button>
         </div>
       </div>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-inputs">Reset to the example</button>
+
+      <!-- RESULT: verdict + buckets -->
+      <div class="glass anatomy" id="budget-results">
+        <div class="anatomy-stage">
+          <span class="stage-label" id="verdict-big">Biggest gap</span>
+          <span class="stage-sub" id="verdict-sub">Add your income and spending to see where you stand against the targets.</span>
+        </div>
+
+        <div class="bars-legend">
+          <span><span class="dot actual"></span>What you spend</span>
+          <span><span class="dot ideal"></span>Target</span>
+        </div>
+        <div id="bucket-rows"></div>
+
+        <p class="note" id="unalloc-output"></p>
+        <a class="xlink" id="debt-link" href="../debt-payoff-calculator/">Putting money toward debt? See how fast it clears &rarr;</a>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+          <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
       </div>
     </div>
 
-    <!-- RESULT: verdict + buckets -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label" id="verdict-big">Biggest gap</span>
-        <span class="stage-sub" id="verdict-sub">Add your income and spending to see where you stand against the targets.</span>
-      </div>
-
-      <div class="bars-legend">
-        <span><span class="dot actual"></span>What you spend</span>
-        <span><span class="dot ideal"></span>Target</span>
-      </div>
-      <div id="bucket-rows"></div>
-
-      <p class="note" id="unalloc-output"></p>
-      <a class="xlink" id="debt-link" href="../debt-payoff-calculator/">Putting money toward debt? See how fast it clears &rarr;</a>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
-      </div>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Live gap</span><strong id="mvb-text">Savings &minus;12 pts &middot; $120 unassigned</strong></div>
+      <a href="#budget-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
     <!-- FUNNEL CTA → Ultimate Budget Workbook -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/ultimate-budget-workbook.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Close the gap</div>
+      <div class="eyebrow" id="funnel-eyebrow">Close the gap</div>
       <h2>Ultimate Budget Workbook</h2>
-      <p>This calculator shows you the gap. The budget workbook is where you close it — every category, every month, in a system that keeps your spending lined up with your targets instead of drifting back.</p>
-      <span class="go">See the Budget Workbook &rarr;</span>
+      <p>This calculator shows you the gap. The 23-tab Excel &amp; Google Sheets workbook is where you close it — bills, sinking funds, debt payoff, and 50/30/20 tracking in one sheet. One-time $22.99 (no monthly app fees), with a Free Lite version to try first.</p>
+      <span class="go">Try the Budget Workbook (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

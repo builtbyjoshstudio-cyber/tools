@@ -33,6 +33,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var rowsWrap   = document.getElementById("bucket-rows");
   var unallocOut = document.getElementById("unalloc-output");
   var debtLink   = document.getElementById("debt-link");
+  var targetSummary = document.getElementById("target-summary");
+  var presetBtns = document.querySelectorAll(".preset-btn");
+  var mvbText    = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var exampleNote = document.getElementById("example-note");
+  var clearExampleBtn = document.getElementById("clear-example");
 
   function money(n) { if (!isFinite(n)) n = 0; return "$" + Math.round(n).toLocaleString("en-US"); }
   function num(el, f) { var v = parseFloat(el && el.value); return isFinite(v) ? v : f; }
@@ -128,20 +134,80 @@ document.addEventListener("DOMContentLoaded", function () {
       savings: (income > 0 ? actual.savings / income * 100 : 0) - targets.savings
     };
     var issues = [];
-    if (gaps.savings < -1) issues.push({ sev: -gaps.savings, msg: "You're saving " + Math.abs(gaps.savings).toFixed(0) + " points under your target. That's the gap to close first — it's what builds the cushion everything else depends on." });
-    if (gaps.needs > 1) issues.push({ sev: gaps.needs, msg: "Your needs are " + gaps.needs.toFixed(0) + " points over target. If that's rent or fixed bills, the 50% guideline may just not fit your cost of living — consider a custom split like 60/30/10." });
-    if (gaps.wants > 1) issues.push({ sev: gaps.wants, msg: "Your wants are " + gaps.wants.toFixed(0) + " points over target — usually the fastest place to free up money for savings or debt." });
+    if (gaps.savings < -1) {
+      issues.push({
+        key: "savings",
+        shortLbl: "Savings " + gaps.savings.toFixed(0) + " pts",
+        gapD: Math.round(Math.max(0, income * (targets.savings / 100) - actual.savings)),
+        sev: -gaps.savings,
+        msg: "You're saving " + Math.abs(gaps.savings).toFixed(0) + " points under your target. That's the gap to close first — it's what builds the cushion everything else depends on."
+      });
+    }
+    if (gaps.needs > 1) {
+      issues.push({
+        key: "needs",
+        shortLbl: "Needs +" + gaps.needs.toFixed(0) + " pts",
+        gapD: Math.round(Math.max(0, actual.needs - income * (targets.needs / 100))),
+        sev: gaps.needs,
+        msg: "Your needs are " + gaps.needs.toFixed(0) + " points over target. If that's rent or fixed bills, the 50% guideline may just not fit your cost of living — consider a custom split like 60/30/10."
+      });
+    }
+    if (gaps.wants > 1) {
+      issues.push({
+        key: "wants",
+        shortLbl: "Wants +" + gaps.wants.toFixed(0) + " pts",
+        gapD: Math.round(Math.max(0, actual.wants - income * (targets.wants / 100))),
+        sev: gaps.wants,
+        msg: "Your wants are " + gaps.wants.toFixed(0) + " points over target — usually the fastest place to free up money for savings or debt."
+      });
+    }
     issues.sort(function (a, b) { return b.sev - a.sev; });
+
+    if (targetSummary) {
+      targetSummary.textContent = "Customize target split (" + Math.round(targets.needs) + " / " + Math.round(targets.wants) + " / " + Math.round(targets.savings) + ")";
+    }
+    var splitKey = Math.round(targets.needs) + "," + Math.round(targets.wants) + "," + Math.round(targets.savings);
+    presetBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-split") === splitKey ? "true" : "false");
+    });
 
     if (income <= 0 || totalActual <= 0) {
       verdictBig.textContent = "—";
       verdictSub.textContent = "Add your income and spending to see where you stand against the targets.";
+      if (mvbText) mvbText.textContent = "Enter income & spend to see gaps";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Close the gap";
     } else if (!issues.length) {
       verdictBig.textContent = "On track";
       verdictSub.textContent = "Your spending lines up with your targets across all three buckets. The job now is keeping it there month after month.";
+      if (mvbText) {
+        mvbText.textContent = Math.abs(unalloc) >= 1
+          ? "On track · " + money(Math.abs(unalloc)) + (unalloc > 0 ? " unassigned" : " over")
+          : "On track · Every dollar assigned";
+      }
+      if (funnelEyebrow) funnelEyebrow.textContent = "Close the gap";
     } else {
       verdictBig.textContent = "Biggest gap";
       verdictSub.textContent = issues[0].msg;
+      if (mvbText) {
+        var extra = Math.abs(unalloc) >= 1
+          ? " · " + money(Math.abs(unalloc)) + (unalloc > 0 ? " unassigned" : " over")
+          : "";
+        mvbText.textContent = issues[0].shortLbl + extra;
+      }
+      if (funnelEyebrow) {
+        var top = issues[0];
+        if (top.key === "savings" && top.gapD > 0) funnelEyebrow.textContent = "Close your " + money(top.gapD) + "/mo savings gap";
+        else if (top.key === "needs" && top.gapD > 0) funnelEyebrow.textContent = "Fix your " + money(top.gapD) + "/mo Needs gap";
+        else if (top.key === "wants" && top.gapD > 0) funnelEyebrow.textContent = "Reclaim " + money(top.gapD) + "/mo from Wants";
+        else funnelEyebrow.textContent = "Close the gap";
+      }
+    }
+
+    if (exampleNote) {
+      var isEx = ["income", "tneeds", "twants", "tsavings", "needs", "wants", "savings"].every(function (k) {
+        return FIELDS[k].value === FIELDS[k].defaultValue;
+      });
+      exampleNote.style.display = isEx ? "flex" : "none";
     }
 
     // cross-link to debt tool when there's a savings/debt focus
@@ -202,6 +268,31 @@ document.addEventListener("DOMContentLoaded", function () {
     el.addEventListener("input", calculate); el.addEventListener("change", calculate);
     el.addEventListener("input", save); el.addEventListener("change", save);
   });
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var parts = (btn.getAttribute("data-split") || "").split(",");
+      if (parts.length !== 3) return;
+      tNeeds.value = parts[0];
+      tWants.value = parts[1];
+      tSavings.value = parts[2];
+      save();
+      calculate();
+    });
+  });
+
+  if (clearExampleBtn) {
+    clearExampleBtn.addEventListener("click", function () {
+      var changed = NAMES.some(function (k) { return FIELDS[k].value !== FIELDS[k].defaultValue; });
+      if (changed && !confirm("Clear your spending numbers?")) return;
+      aNeeds.value = "";
+      aWants.value = "";
+      aSavings.value = "";
+      save();
+      calculate();
+      incomeInput.focus();
+    });
+  }
 
   var resetBtn = document.getElementById("reset-inputs");
   resetBtn.addEventListener("click", function () {
