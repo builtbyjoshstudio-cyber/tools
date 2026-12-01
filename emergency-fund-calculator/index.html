@@ -253,76 +253,86 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your numbers</div>
-      <div class="controls-3">
-        <div class="input-group">
-          <label class="input-label" for="expenses">Essential expenses per month</label>
-          <input type="number" id="expenses" class="form-input" value="3500" min="0" step="100" inputmode="numeric">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="current-savings">Saved for emergencies so far</label>
-          <input type="number" id="current-savings" class="form-input" value="1000" min="0" step="100" inputmode="numeric">
+        <div class="role">1. Your numbers</div>
+        <div class="controls-3">
+          <div class="input-group">
+            <label class="input-label" for="expenses">Essential expenses per month</label>
+            <input type="number" id="expenses" class="form-input" value="3500" min="0" step="100" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="current-savings">Saved for emergencies so far</label>
+            <input type="number" id="current-savings" class="form-input" value="1000" min="0" step="100" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="monthly-saving">You can save per month</label>
+            <input type="number" id="monthly-saving" class="form-input" value="300" min="0" step="25" inputmode="numeric">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="monthly-saving">You can save per month</label>
-          <input type="number" id="monthly-saving" class="form-input" value="300" min="0" step="25" inputmode="numeric">
+        <div class="input-group controls-extra">
+          <label class="input-label" for="coverage-months">Months of coverage <span id="months-bubble" style="color:var(--accent); font-family:var(--font-mono);">3 months</span></label>
+          <input type="range" id="coverage-months" class="form-input-range" min="1" max="12" value="3" step="1">
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
         </div>
       </div>
-      <div class="input-group controls-extra">
-        <label class="input-label" for="coverage-months">Months of coverage <span id="months-bubble" style="color:var(--accent); font-family:var(--font-mono);">3 months</span></label>
-        <input type="range" id="coverage-months" class="form-input-range" min="1" max="12" value="3" step="1">
-      </div>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="fund-results" data-print-title="Emergency Fund Target">
+        <div class="anatomy-stage">
+          <span class="stage-label">Your emergency fund target</span>
+          <span class="stage-value" id="hero-target">$10,500</span>
+          <span class="stage-sub" id="hero-sub">3 months of essential expenses.</span>
+        </div>
+
+        <div class="stat-trio">
+          <div class="glass-lite stat-cell"><span class="k">Covered today</span><span class="v" id="covered-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Still to save</span><span class="v" id="remaining-output">—</span></div>
+          <div class="glass-lite stat-cell pos"><span class="k">Fully funded</span><span class="v" id="funded-output">—</span></div>
+        </div>
+
+        <div class="tool-actions">
+          <button type="button" class="btn" id="copy-results">Copy results</button>
+          <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+          <button type="button" class="btn" id="print-results">Print</button>
+          <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="chart-wrap">
+          <div id="chart"></div>
+          <div class="chart-legend">
+            <span><span class="swatch"></span>Your fund balance</span>
+            <span><span class="swatch base"></span>Target</span>
+          </div>
+        </div>
+
+        <div class="role" style="margin-top:22px;">Coverage checkpoints</div>
+        <div class="anatomy-labels" id="checkpoints"></div>
+        <p class="note">Interest isn't counted — park the fund in a high-yield savings account and anything it earns just gets you there sooner.</p>
+        <a class="xlink" href="../budget-calculator/">
+          Not sure what you can save each month? Find it in your budget &rarr;
+        </a>
       </div>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label">Your emergency fund target</span>
-        <span class="stage-value" id="hero-target">$0</span>
-        <span class="stage-sub" id="hero-sub">3 months of essential expenses.</span>
-      </div>
-
-      <div class="stat-trio">
-        <div class="glass-lite stat-cell"><span class="k">Covered today</span><span class="v" id="covered-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Still to save</span><span class="v" id="remaining-output">—</span></div>
-        <div class="glass-lite stat-cell pos"><span class="k">Fully funded</span><span class="v" id="funded-output">—</span></div>
-      </div>
-
-      <div class="tool-actions">
-        <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
-      </div>
-
-      <div class="chart-wrap">
-        <div id="chart"></div>
-        <div class="chart-legend">
-          <span><span class="swatch"></span>Your fund balance</span>
-          <span><span class="swatch base"></span>Target</span>
-        </div>
-      </div>
-
-      <div class="role" style="margin-top:22px;">Coverage checkpoints</div>
-      <div class="anatomy-labels" id="checkpoints"></div>
-      <p class="note">Interest isn't counted — park the fund in a high-yield savings account and anything it earns just gets you there sooner.</p>
-      <a class="xlink" href="../budget-calculator/"
-         style="display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-                font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label);
-                text-transform:uppercase; color:var(--accent); text-decoration:none;">
-        Not sure what you can save each month? Find it in your budget &rarr;
-      </a>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Emergency target</span><strong id="mvb-text">$10,500 · $9,500 left to save</strong></div>
+      <a href="#fund-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
     <!-- FUNNEL CTA → Ultimate Budget Workbook -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/ultimate-budget-workbook.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Find the monthly savings</div>
+      <div class="eyebrow" id="funnel-eyebrow">Close your $9,500 safety-net gap</div>
       <h2>Ultimate Budget Workbook</h2>
-      <p>The monthly amount you just entered has to come out of a real budget. The workbook helps you find it, protect it, and keep it flowing until the fund is full.</p>
-      <span class="go">See the Budget Workbook &rarr;</span>
+      <p>The monthly amount you just entered has to come out of a real budget. The 23-tab Excel &amp; Google Sheets workbook helps you find it, protect it, and keep it flowing until the fund is full. One-time $22.99 (no monthly app fees), with a Free Lite version to try first.</p>
+      <span class="go">Try the Budget Workbook (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

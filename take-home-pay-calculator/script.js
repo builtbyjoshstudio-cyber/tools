@@ -82,6 +82,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var rateOut    = document.getElementById("rate-output");
   var annualOut  = document.getElementById("annual-output");
   var splitEl    = document.getElementById("paycheck-split");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn   = document.getElementById("clear-example");
+  var mvbText    = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var budgetLink = document.getElementById("budget-link");
 
   // ---------- helpers ----------
   function money(n) {
@@ -138,6 +143,10 @@ document.addEventListener("DOMContentLoaded", function () {
       rateOut.textContent = "—";
       annualOut.textContent = "—";
       splitEl.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter salary to see paycheck breakdown";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Budget the real number";
+      if (budgetLink) budgetLink.href = "../budget-calculator/";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -164,9 +173,27 @@ document.addEventListener("DOMContentLoaded", function () {
     heroSub.textContent = "From a " + money2(grossCk) + " gross paycheck — " +
       Math.round(netCk / grossCk * 100) + "% of it reaches your account.";
 
-    monthlyOut.textContent = money(netAnnual / 12);
+    var monthlyNet = netAnnual / 12;
+    monthlyOut.textContent = money(monthlyNet);
     rateOut.textContent = (totalTax / gross * 100).toFixed(1) + "%";
     annualOut.textContent = money(netAnnual);
+
+    if (mvbText) mvbText.textContent = money2(netCk) + " · " + money(monthlyNet) + "/mo";
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = monthlyNet > 0
+        ? "Build a budget on your real " + money(monthlyNet) + "/mo pay"
+        : "Budget the real number";
+    }
+    if (budgetLink) {
+      budgetLink.href = monthlyNet > 0
+        ? "../budget-calculator/?income=" + encodeURIComponent(Math.round(monthlyNet))
+        : "../budget-calculator/";
+    }
+    if (exampleNote) {
+      var curS = readState();
+      var isEx = FIELDS.every(function (f) { return curS[f.key] === DEFAULTS[f.key]; });
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
 
     var rows = [
       { ix: "G", h: "Gross paycheck", p: "Salary &divide; " + periods + " pay periods", code: money2(grossCk), cls: "" }
@@ -199,8 +226,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { key: "state",  el: stateEl,  min: 0, max: 15 },
     { key: "k401",   el: k401El,   min: 0, max: 25, whole: true }
   ];
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn    = document.getElementById("reset-inputs");
   var copyBtn     = document.getElementById("copy-link");
+  var printBtn    = document.getElementById("print-results");
   var shareStatus = document.getElementById("share-status");
   var statusTimer = null;
 
@@ -260,6 +289,16 @@ document.addEventListener("DOMContentLoaded", function () {
     if (stored) applyState(stored);
   }
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      salaryEl.value = "";
+      stateEl.value = "0";
+      render();
+      save();
+      salaryEl.focus();
+    });
+  }
+
   // Ask first if the screen OR the saved numbers differ from the example
   // (on a link view the saved numbers aren't the ones on screen).
   resetBtn.addEventListener("click", function () {
@@ -274,33 +313,51 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   });
 
-  copyBtn.addEventListener("click", function () {
-    var s = readState(), p = new URLSearchParams();
-    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
-    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
-    function done(ok) {
-      clearTimeout(statusTimer);
-      shareStatus.textContent = ok ? "Link copied" : "Couldn't copy the link";
-      statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
-    }
+  function showStatus(msg) {
+    clearTimeout(statusTimer);
+    shareStatus.textContent = msg;
+    statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
     function fallback() {
       var ta = document.createElement("textarea"), ok = false;
-      ta.value = url;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
-      copyBtn.focus();
-      done(ok);
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
     } else {
       fallback();
     }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Take-Home Pay Breakdown (" + money(num(salaryEl, 0)) + "/yr gross)",
+        stageLabel.textContent + ": " + heroNet.textContent + " (" + heroSub.textContent + ")",
+        "Monthly take-home: " + monthlyOut.textContent,
+        "Annual take-home: " + annualOut.textContent,
+        "Effective tax rate: " + rateOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
+  }
+  copyBtn.addEventListener("click", function () {
+    var s = readState(), p = new URLSearchParams();
+    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
+    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   function onEdit() {
     render();

@@ -82,6 +82,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var calcBreak = document.getElementById("calc-breakdown");
   var safeBlock = document.getElementById("safe-harbor");
   var safeRows  = document.getElementById("safe-harbor-rows");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn  = document.getElementById("clear-example");
+  var mvbText   = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var rateLink  = document.getElementById("rate-link");
 
   // ---------- helpers ----------
   function money(n) {
@@ -231,6 +236,10 @@ document.addEventListener("DOMContentLoaded", function () {
       totalOut.textContent = "—";
       dueDates.innerHTML = "";
       calcBreak.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter annual profit to estimate payments";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Never scramble at the deadline";
+      if (rateLink) rateLink.href = "../freelance-rate-calculator/";
+      if (exampleNote) exampleNote.style.display = "none";
       renderSafeHarbor(0, 0, null, false);
       return;
     }
@@ -261,6 +270,24 @@ document.addEventListener("DOMContentLoaded", function () {
     fedOut.textContent = money(fed);
     totalOut.textContent = money(total);
 
+    if (mvbText) {
+      mvbText.textContent = money(quarterly) + "/qtr · " + money(due) + " federal due";
+    }
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = quarterly > 0
+        ? "Set aside " + money(quarterly) + "/quarter automatically"
+        : "Never scramble at the deadline";
+    }
+    if (rateLink) {
+      var afterTax = Math.max(0, Math.round(profit - total - state));
+      var effPct = Math.min(40, Math.max(0, Math.round((total + state) / profit * 100)));
+      rateLink.href = "../freelance-rate-calculator/?income=" + encodeURIComponent(afterTax) + "&tax=" + encodeURIComponent(effPct);
+    }
+    if (exampleNote) {
+      var isEx = JSON.stringify(current()) === JSON.stringify(DEFAULTS);
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
+
     renderDueDates(quarterly, underMin, due, state, stateRate);
     renderBreakdown(profit, wages, other, status, se, halfSE, deduction, beforeQbi, qbi, taxable, fed, withheld, state, stateRate);
     renderSafeHarbor(total, withheld, lastYear, highAgiEl.checked, underMin);
@@ -271,8 +298,10 @@ document.addEventListener("DOMContentLoaded", function () {
   // ?profit=&status=&state= links (plus &wages=&other=&withheld=&lastyear=&over150k=
   // when set); anything invalid is dropped silently.
   var STORE_KEY = "tynkr-quarterly-tax-estimator-v1";
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn   = document.getElementById("reset-btn");
   var copyBtn    = document.getElementById("copy-link");
+  var printBtn   = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
   var statusTimer;
 
@@ -340,6 +369,21 @@ document.addEventListener("DOMContentLoaded", function () {
     try { apply(sanitize(JSON.parse(localStorage.getItem(STORE_KEY)))); } catch (e) {}
   }
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      profitEl.value = "";
+      stateEl.value = "0";
+      wagesEl.value = "0";
+      otherEl.value = "0";
+      withheldEl.value = "0";
+      lastYearEl.value = "";
+      highAgiEl.checked = false;
+      save();
+      render();
+      profitEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     // a link view shows the link's numbers, not yours: if any are saved, ask before deleting them
     var hasSaved = false;
@@ -356,7 +400,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 3000);
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, okMsg, errMsg, focusEl) {
     var ta = document.createElement("textarea");
     var ok = false;
     ta.value = text;
@@ -367,8 +411,28 @@ document.addEventListener("DOMContentLoaded", function () {
     ta.select();
     try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
-    copyBtn.focus();
-    showStatus(ok ? "Link copied" : "Couldn't copy the link");
+    if (focusEl) focusEl.focus();
+    showStatus(ok ? okMsg : errMsg);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); },
+        function () { fallbackCopy(text, okMsg, errMsg, focusEl); });
+    } else {
+      fallbackCopy(text, okMsg, errMsg, focusEl);
+    }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Quarterly Tax Estimate (" + money(num(profitEl, 0)) + " net profit)",
+        "Set aside per quarter: " + heroQuarterly.textContent + " (" + heroSub.textContent + ")",
+        "Self-employment tax: " + seOut.textContent,
+        "Federal income tax: " + fedOut.textContent,
+        "Year's federal tax: " + totalOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
   }
   copyBtn.addEventListener("click", function () {
     var s = current();
@@ -376,13 +440,11 @@ document.addEventListener("DOMContentLoaded", function () {
       (s.wages ? "&wages=" + encodeURIComponent(s.wages) : "") + (s.other ? "&other=" + encodeURIComponent(s.other) : "") +
       (s.withheld ? "&withheld=" + encodeURIComponent(s.withheld) : "") +
       (s.lastyear !== undefined ? "&lastyear=" + encodeURIComponent(s.lastyear) : "") + (s.over150k ? "&over150k=1" : "");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { showStatus("Link copied"); },
-        function () { fallbackCopy(url); });
-    } else {
-      fallbackCopy(url);
-    }
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   [profitEl, statusEl, stateEl, wagesEl, otherEl, withheldEl, lastYearEl, highAgiEl].forEach(function (el) {
     el.addEventListener("input", render);

@@ -253,76 +253,86 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your product</div>
-      <div class="controls-4">
-        <div class="input-group">
-          <label class="input-label" for="unit-cost">Cost per unit</label>
-          <input type="number" id="unit-cost" class="form-input" value="12" min="0" step="0.5" inputmode="decimal">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="price">Selling price</label>
-          <input type="number" id="price" class="form-input" value="34" min="0" step="0.5" inputmode="decimal">
+        <div class="role">1. Your product</div>
+        <div class="controls-4">
+          <div class="input-group">
+            <label class="input-label" for="unit-cost">Cost per unit</label>
+            <input type="number" id="unit-cost" class="form-input" value="12" min="0" step="0.5" inputmode="decimal">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="price">Selling price</label>
+            <input type="number" id="price" class="form-input" value="34" min="0" step="0.5" inputmode="decimal">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="fee-pct">Platform fees (% of price)</label>
+            <input type="number" id="fee-pct" class="form-input" value="9.5" min="0" max="50" step="0.1" inputmode="decimal">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="fee-fixed">Fixed fee per sale</label>
+            <input type="number" id="fee-fixed" class="form-input" value="0.45" min="0" step="0.05" inputmode="decimal">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="fee-pct">Platform fees (% of price)</label>
-          <input type="number" id="fee-pct" class="form-input" value="9.5" min="0" max="50" step="0.1" inputmode="decimal">
+        <div class="input-group controls-extra">
+          <label class="input-label" for="target-margin">Target margin <span id="target-bubble" style="color:var(--accent); font-family:var(--font-mono);">60%</span></label>
+          <input type="range" id="target-margin" class="form-input-range" min="10" max="85" value="60" step="5">
         </div>
-        <div class="input-group">
-          <label class="input-label" for="fee-fixed">Fixed fee per sale</label>
-          <input type="number" id="fee-fixed" class="form-input" value="0.45" min="0" step="0.05" inputmode="decimal">
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
         </div>
+        <p class="note" style="margin-top:14px;">Cost per unit = materials + your labor + packaging. Fees vary by platform — listing, transaction, and payment fees combined often land between 8% and 13% plus a small fixed amount.</p>
       </div>
-      <div class="input-group controls-extra">
-        <label class="input-label" for="target-margin">Target margin <span id="target-bubble" style="color:var(--accent); font-family:var(--font-mono);">60%</span></label>
-        <input type="range" id="target-margin" class="form-input-range" min="10" max="85" value="60" step="5">
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="margin-results" data-print-title="Profit Margin Breakdown">
+        <div class="anatomy-stage">
+          <span class="stage-label">Profit per sale</span>
+          <span class="stage-value" id="hero-profit">$18.32</span>
+          <span class="stage-sub" id="hero-sub">What's left after cost and fees at your current price.</span>
+        </div>
+
+        <div class="stat-trio">
+          <div class="glass-lite stat-cell"><span class="k">Profit margin</span><span class="v" id="margin-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Pre-fee markup</span><span class="v" id="markup-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Break-even price</span><span class="v" id="breakeven-output">—</span></div>
+        </div>
+
+        <div class="tool-actions">
+          <button type="button" class="btn" id="copy-results">Copy results</button>
+          <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+          <button type="button" class="btn" id="print-results">Print</button>
+          <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="role" style="margin-top:22px;">Where the price goes</div>
+        <div class="anatomy-labels" id="split-rows"></div>
+
+        <div class="role" style="margin-top:22px;">Price for your target</div>
+        <div class="anatomy-labels" id="target-rows"></div>
+        <p class="note">Required price = (cost + fixed fee) &divide; (1 &minus; fee% &minus; target margin%). Percentage fees scale with price, which is why the required price climbs faster than the margin target.</p>
+        <a class="xlink" href="../invoice-generator/">
+          Selling custom work? Bill it with the invoice generator &rarr;
+        </a>
       </div>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
-      </div>
-      <p class="note" style="margin-top:14px;">Cost per unit = materials + your labor + packaging. Fees vary by platform — listing, transaction, and payment fees combined often land between 8% and 13% plus a small fixed amount.</p>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label">Profit per sale</span>
-        <span class="stage-value" id="hero-profit">$0</span>
-        <span class="stage-sub" id="hero-sub">What's left after cost and fees at your current price.</span>
-      </div>
-
-      <div class="stat-trio">
-        <div class="glass-lite stat-cell"><span class="k">Profit margin</span><span class="v" id="margin-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Pre-fee markup</span><span class="v" id="markup-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Break-even price</span><span class="v" id="breakeven-output">—</span></div>
-      </div>
-
-      <div class="tool-actions">
-        <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
-      </div>
-
-      <div class="role" style="margin-top:22px;">Where the price goes</div>
-      <div class="anatomy-labels" id="split-rows"></div>
-
-      <div class="role" style="margin-top:22px;">Price for your target</div>
-      <div class="anatomy-labels" id="target-rows"></div>
-      <p class="note">Required price = (cost + fixed fee) &divide; (1 &minus; fee% &minus; target margin%). Percentage fees scale with price, which is why the required price climbs faster than the margin target.</p>
-      <a class="xlink" href="../invoice-generator/"
-         style="display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-                font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label);
-                text-transform:uppercase; color:var(--accent); text-decoration:none;">
-        Selling custom work? Bill it with the invoice generator &rarr;
-      </a>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Profit per sale</span><strong id="mvb-text">$18.32 · 53.9% margin</strong></div>
+      <a href="#margin-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
-    <!-- FUNNEL CTA → Creator Business OS -->
-    <a class="funnel" href="https://builtbyjoshstudio.com/products/creator-business-os.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Run the whole shop, not just one price</div>
-      <h2>Creator Business OS</h2>
-      <p>Pricing one product is a calculator's job. Tracking every product's costs, margins, orders, and what's actually worth restocking — that's what Business OS is built for.</p>
-      <span class="go">See Creator Business OS &rarr;</span>
+    <!-- FUNNEL CTA → Creator Finance OS -->
+    <a class="funnel" href="https://builtbyjoshstudio.com/products/creator-finance-os.html" target="_blank" rel="noopener">
+      <div class="eyebrow" id="funnel-eyebrow">Protect your $18.32/unit profit</div>
+      <h2>Creator Finance OS</h2>
+      <p>Pricing one product is a calculator's job. Creator Finance OS tracks your shop revenue, material and platform expenses, real profit margins, and quarterly tax set-asides in one Notion workspace. Works on free Notion &middot; $19.99 one-time &middot; Free Lite version included.</p>
+      <span class="go">Try Creator Finance OS (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

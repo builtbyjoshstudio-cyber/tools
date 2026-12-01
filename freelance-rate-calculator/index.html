@@ -253,83 +253,96 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your numbers</div>
-      <div class="grid-2">
-        <div class="input-group">
-          <label class="input-label" for="target-income">Target take-home income (per year)</label>
-          <input type="number" id="target-income" class="form-input" value="60000" min="0" step="1000" inputmode="numeric">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="expenses">Annual business expenses</label>
-          <input type="number" id="expenses" class="form-input" value="6000" min="0" step="500" inputmode="numeric">
+        <div class="role">1. Your numbers</div>
+        <div class="grid-2">
+          <div class="input-group">
+            <label class="input-label" for="target-income">Target take-home income (per year)</label>
+            <input type="number" id="target-income" class="form-input" value="60000" min="0" step="1000" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="expenses">Annual business expenses</label>
+            <input type="number" id="expenses" class="form-input" value="6000" min="0" step="500" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="tax-rate">Total tax set-aside (SE + income tax) <span id="tax-bubble" style="color:var(--accent); font-family:var(--font-mono);">25%</span></label>
+            <input type="range" id="tax-rate" class="form-input-range" min="0" max="40" value="25" step="0.1">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="billable-hours">Billable hours per week</label>
+            <input type="number" id="billable-hours" class="form-input" value="25" min="1" max="80" step="1" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="weeks">Working weeks per year</label>
+            <input type="number" id="weeks" class="form-input" value="48" min="1" max="52" step="1" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="compare-rate">Compare: a rate you're considering</label>
+            <input type="number" id="compare-rate" class="form-input" value="75" min="0" step="5" inputmode="numeric">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="tax-rate">Total tax set-aside (SE + income tax)</label>
-          <span id="tax-bubble">25%</span>
-          <input type="range" id="tax-rate" class="form-input-range" min="0" max="40" value="25" step="0.1">
-        </div>
-        <div class="input-group">
-          <label class="input-label" for="billable-hours">Billable hours per week</label>
-          <input type="number" id="billable-hours" class="form-input" value="25" min="1" max="80" step="1" inputmode="numeric">
-        </div>
-        <div class="input-group">
-          <label class="input-label" for="weeks">Working weeks per year</label>
-          <input type="number" id="weeks" class="form-input" value="48" min="1" max="52" step="1" inputmode="numeric">
-        </div>
-        <div class="input-group">
-          <label class="input-label" for="compare-rate">Compare: a rate you're considering</label>
-          <input type="number" id="compare-rate" class="form-input" value="75" min="0" step="5" inputmode="numeric">
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-btn">Reset to the example</button>
         </div>
       </div>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-btn">Reset to the example</button>
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="rate-results" data-print-title="Freelance Rate Estimate">
+        <div class="anatomy-stage">
+          <span class="stage-label">Minimum rate you need to charge</span>
+          <span class="stage-value" id="rate-output">$72/hr</span>
+          <span class="stage-sub" id="rate-sub">to net your target after tax, expenses, and non-billable time</span>
+          <div class="tool-actions">
+            <button type="button" class="btn" id="copy-results">Copy results</button>
+            <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+            <button type="button" class="btn" id="print-results">Print</button>
+            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="anatomy-labels">
+          <div class="glass-lite anatomy-row">
+            <div class="ix">1</div>
+            <div class="lbl"><h2>Gross revenue required</h2><p>Income + tax set-aside + expenses</p></div>
+            <code id="gross-output">$86,000</code>
+          </div>
+          <div class="glass-lite anatomy-row">
+            <div class="ix">2</div>
+            <div class="lbl"><h2>Tax set-aside</h2><p>SE + income tax</p></div>
+            <code id="tax-output">$20,000</code>
+          </div>
+          <div class="glass-lite anatomy-row">
+            <div class="ix">3</div>
+            <div class="lbl"><h2>Billable hours per year</h2><p>Hours you can actually invoice</p></div>
+            <code id="hours-output">1,200 hrs</code>
+          </div>
+          <div class="glass-lite anatomy-row is-pos">
+            <div class="ix">4</div>
+            <div class="lbl"><h2>At your compare rate <span id="compare-echo">$75/hr</span></h2><p>Annual take-home after tax &amp; expenses</p></div>
+            <code id="compare-output">$63,000</code>
+          </div>
+        </div>
+        <p class="note" id="verdict">Charging $75/hr clears your $60,000 goal with $3,000 to spare.</p>
+        <a class="xlink" id="tax-link" href="../quarterly-tax-estimator/">Estimate your quarterly IRS payments on this profit &rarr;</a>
       </div>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label">Minimum rate you need to charge</span>
-        <span class="stage-value" id="rate-output">$71/hr</span>
-        <span class="stage-sub" id="rate-sub">to net your target after tax, expenses, and non-billable time</span>
-      </div>
-      <div class="anatomy-labels">
-        <div class="glass-lite anatomy-row">
-          <div class="ix">1</div>
-          <div class="lbl"><h2>Gross revenue required</h2><p>Income + expenses + tax</p></div>
-          <code id="gross-output">$77,922</code>
-        </div>
-        <div class="glass-lite anatomy-row">
-          <div class="ix">2</div>
-          <div class="lbl"><h2>Tax set-aside</h2><p>SE + income tax</p></div>
-          <code id="tax-output">$11,922</code>
-        </div>
-        <div class="glass-lite anatomy-row">
-          <div class="ix">3</div>
-          <div class="lbl"><h2>Billable hours per year</h2><p>Hours you can actually invoice</p></div>
-          <code id="hours-output">1,200 hrs</code>
-        </div>
-        <div class="glass-lite anatomy-row is-pos">
-          <div class="ix">4</div>
-          <div class="lbl"><h2>At your compare rate <span id="compare-echo">$75/hr</span></h2><p>Annual take-home after tax &amp; expenses</p></div>
-          <code id="compare-output">$63,360</code>
-        </div>
-      </div>
-      <p class="note" id="verdict">Charging $75/hr clears your $60,000 goal with room to spare.</p>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="copy-status" id="copy-status" role="status"></span>
-      </div>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Minimum rate</span><strong id="mvb-text">$72/hr · $86,000 gross</strong></div>
+      <a href="#rate-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
-    <!-- FUNNEL CTA → Business OS on the main domain -->
+    <!-- FUNNEL CTA → Creator Finance OS on the main domain -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/creator-finance-os.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Run the business behind the rate</div>
+      <div class="eyebrow" id="funnel-eyebrow">Hit your $72/hr rate &amp; $60,000 take-home</div>
       <h2>Creator Finance OS</h2>
-      <p>Knowing your rate is step one. Finance OS is the Notion command center for tracking clients, projects, invoices, and income so you actually hit the number you just calculated.</p>
-      <span class="go">See Finance OS &rarr;</span>
+      <p>Knowing your rate is step one. Creator Finance OS tracks your freelance revenue, expenses, budgets, and tax set-asides in one Notion workspace so you actually keep the take-home you just calculated. Works on free Notion &middot; $19.99 one-time &middot; Free Lite version included.</p>
+      <span class="go">Try Creator Finance OS (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->
@@ -391,7 +404,7 @@
       <div class="geo-table-wrap">
         <table class="geo-table geo-table--kv" aria-label="Calculator methodology and browser storage summary">
           <tbody>
-          <tr><th scope="row">Method / Formula</th><td>Divides <code>(target take-home + annual expenses) / (1 - tax set-aside %)</code> across <code>(billable hours/week × working weeks/year)</code>.</td></tr>
+          <tr><th scope="row">Method / Formula</th><td>Divides <code>target take-home / (1 - tax set-aside %) + annual expenses</code> across <code>(billable hours/week &times; working weeks/year)</code>.</td></tr>
           <tr><th scope="row">Key Assumptions</th><td>Lets you include unpaid admin time explicitly via weekly billable hours and optionally benchmark a candidate rate against your required floor.</td></tr>
           <tr><th scope="row">Limits &amp; Ranges</th><td>Monetary inputs cap at <code>1,000,000,000</code>; works cleanly across custom tax set-aside percentages and billable hour mixes.</td></tr>
           <tr><th scope="row">Browser Storage</th><td>Saves inputs locally under <code>tynkr-freelance-rate-calculator-v1</code>.</td></tr>
@@ -411,31 +424,17 @@
   </main>
 
   <section class="net-band">
-    <h2><span class="lbl">Network</span> More from the studio</h2>
-    <div class="net-grid">
-      <a href="https://builtbyjoshstudio.com/" target="_blank" rel="noopener" class="gear-item">
-        <div class="gear-img-wrapper"><img src="/studio-link.webp" alt="Built by Josh Studio" width="600" height="299" loading="lazy"></div>
-        <div class="gear-info">
-          <h3>Built by Josh Studio</h3>
-          <p>Local-first software, CRM solutions, and technical projects.</p>
-          <button class="affiliate-btn">Visit Website</button>
-        </div>
+    <h2 class="section-title"><span class="num">&#8599;</span>Network<span class="rule"></span></h2>
+    <div class="net-rows">
+      <a class="glass-lite" href="https://builtbyjoshstudio.com" target="_blank" rel="noopener" style="text-decoration:none; display:flex; align-items:center; gap:14px; padding:12px 14px;">
+        <span style="font-family:var(--font-mono); border:1px solid var(--line-2); border-radius:var(--r-s); width:34px; height:34px; display:grid; place-items:center;">JS</span>
+        <span style="flex:1;"><strong style="display:block;">Josh Studio</strong><span style="font-size:12.5px; color:var(--muted);">Workbooks, templates &amp; the Creator OS line</span></span>
+        <code style="font-family:var(--font-mono);">&rarr;</code>
       </a>
-      <a href="https://www.youtube.com/@TalesofInkShadowsStudio" target="_blank" rel="noopener" class="gear-item">
-        <div class="gear-img-wrapper"><img src="/tales-link.webp" alt="Tales of Ink &amp; Shadows" width="600" height="299" loading="lazy"></div>
-        <div class="gear-info">
-          <h3>Tales of Ink &amp; Shadows</h3>
-          <p>Historical noir documentaries and immersive storytelling.</p>
-          <button class="affiliate-btn">Watch on YouTube</button>
-        </div>
-      </a>
-      <a href="https://tynkrtoolsco.substack.com/" target="_blank" rel="noopener" class="gear-item">
-        <div class="gear-img-wrapper"><img src="/tynkr-link.webp" alt="Tynkr Tools &amp; Co" width="600" height="298" loading="lazy"></div>
-        <div class="gear-info">
-          <h3>Tynkr Tools &amp; Co.</h3>
-          <p>Deep dives into productivity, Notion templates, and studio updates.</p>
-          <button class="affiliate-btn">Subscribe</button>
-        </div>
+      <a class="glass-lite" href="https://tynkrtoolsco.substack.com/" target="_blank" rel="noopener" style="text-decoration:none; display:flex; align-items:center; gap:14px; padding:12px 14px;">
+        <span style="font-family:var(--font-mono); border:1px solid var(--line-2); border-radius:var(--r-s); width:34px; height:34px; display:grid; place-items:center;">SS</span>
+        <span style="flex:1;"><strong style="display:block;">Substack</strong><span style="font-size:12.5px; color:var(--muted);">Notes on tools, money &amp; building solo</span></span>
+        <code style="font-family:var(--font-mono);">&rarr;</code>
       </a>
     </div>
   </section>

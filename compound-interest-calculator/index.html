@@ -253,76 +253,86 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your plan</div>
-      <div class="controls-3">
-        <div class="input-group">
-          <label class="input-label" for="start-amount">Starting amount</label>
-          <input type="number" id="start-amount" class="form-input" value="1000" min="0" step="100" inputmode="numeric">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="monthly-contrib">Monthly contribution</label>
-          <input type="number" id="monthly-contrib" class="form-input" value="200" min="0" step="25" inputmode="numeric">
+        <div class="role">1. Your plan</div>
+        <div class="controls-3">
+          <div class="input-group">
+            <label class="input-label" for="start-amount">Starting amount</label>
+            <input type="number" id="start-amount" class="form-input" value="1000" min="0" step="100" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="monthly-contrib">Monthly contribution</label>
+            <input type="number" id="monthly-contrib" class="form-input" value="200" min="0" step="25" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="annual-rate">Annual return (%)</label>
+            <input type="number" id="annual-rate" class="form-input" value="8" min="0" max="30" step="0.1" inputmode="decimal">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="annual-rate">Annual return (%)</label>
-          <input type="number" id="annual-rate" class="form-input" value="8" min="0" max="30" step="0.1" inputmode="decimal">
+        <div class="input-group controls-extra">
+          <label class="input-label" for="years">Years invested <span id="years-bubble" style="color:var(--accent); font-family:var(--font-mono);">30 years</span></label>
+          <input type="range" id="years" class="form-input-range" min="1" max="50" value="30" step="1">
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-btn" aria-label="Reset to the example">Reset</button>
         </div>
       </div>
-      <div class="input-group controls-extra">
-        <label class="input-label" for="years">Years invested <span id="years-bubble" style="color:var(--accent); font-family:var(--font-mono);">30 years</span></label>
-        <input type="range" id="years" class="form-input-range" min="1" max="50" value="30" step="1">
-      </div>
-      <div style="margin-top:16px;">
-        <button type="button" class="btn" id="reset-btn" aria-label="Reset to the example">Reset</button>
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="compound-results" data-print-title="Compound Interest Projection">
+        <div class="anatomy-stage">
+          <span class="stage-label">Balance after <span id="stage-years">30 years</span></span>
+          <span class="stage-value" id="hero-balance">$309,008</span>
+          <span class="stage-sub" id="hero-sub">Compounded monthly with contributions added each month.</span>
+        </div>
+
+        <div class="stat-trio">
+          <div class="glass-lite stat-cell"><span class="k">You put in</span><span class="v" id="contrib-output">—</span></div>
+          <div class="glass-lite stat-cell pos"><span class="k">Growth earned</span><span class="v" id="growth-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Growth share of balance</span><span class="v" id="share-output">—</span></div>
+        </div>
+
+        <div class="tool-actions">
+          <button type="button" class="btn" id="copy-results">Copy results</button>
+          <button type="button" class="btn" id="copy-link-btn" aria-label="Copy link to these numbers">Copy link</button>
+          <button type="button" class="btn" id="print-results">Print</button>
+          <span class="share-status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="chart-wrap">
+          <div id="chart"></div>
+          <div class="chart-legend">
+            <span><span class="swatch"></span>Total balance</span>
+            <span><span class="swatch base"></span>Your contributions only</span>
+          </div>
+        </div>
+
+        <div class="role" style="margin-top:22px;">Milestones</div>
+        <div class="anatomy-labels" id="milestones"></div>
+        <p class="note">Assumes a steady annual return compounded monthly, with contributions added at the end of each month. Real returns vary year to year; taxes and fees aren't included.</p>
+        <a class="xlink" href="../budget-calculator/">
+          Not sure what you can invest each month? Find it in your budget &rarr;
+        </a>
       </div>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label">Balance after <span id="stage-years">30 years</span></span>
-        <span class="stage-value" id="hero-balance">$0</span>
-        <span class="stage-sub" id="hero-sub">Compounded monthly with contributions added each month.</span>
-      </div>
-
-      <div class="stat-trio">
-        <div class="glass-lite stat-cell"><span class="k">You put in</span><span class="v" id="contrib-output">—</span></div>
-        <div class="glass-lite stat-cell pos"><span class="k">Growth earned</span><span class="v" id="growth-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Growth share of balance</span><span class="v" id="share-output">—</span></div>
-      </div>
-
-      <div class="share-row">
-        <button type="button" class="btn" id="copy-link-btn" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="share-status" id="copy-status" role="status"></span>
-      </div>
-
-      <div class="chart-wrap">
-        <div id="chart"></div>
-        <div class="chart-legend">
-          <span><span class="swatch"></span>Total balance</span>
-          <span><span class="swatch base"></span>Your contributions only</span>
-        </div>
-      </div>
-
-      <div class="role" style="margin-top:22px;">Milestones</div>
-      <div class="anatomy-labels" id="milestones"></div>
-      <p class="note">Assumes a steady annual return compounded monthly, with contributions added at the end of each month. Real returns vary year to year; taxes and fees aren't included.</p>
-      <a class="xlink" href="../budget-calculator/"
-         style="display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-                font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label);
-                text-transform:uppercase; color:var(--accent); text-decoration:none;">
-        Not sure what you can invest each month? Find it in your budget &rarr;
-      </a>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Projected balance</span><strong id="mvb-text">$309,008 after 30 years</strong></div>
+      <a href="#compound-results" class="mvb-btn">Projection &darr;</a>
     </div>
 
     <!-- FUNNEL CTA → Ultimate Budget Workbook -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/ultimate-budget-workbook.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Find the monthly contribution</div>
+      <div class="eyebrow" id="funnel-eyebrow">Lock in your $200/mo contribution</div>
       <h2>Ultimate Budget Workbook</h2>
-      <p>The monthly contribution is the whole engine here — and it has to come out of a real budget. The workbook helps you find that money and keep it flowing month after month.</p>
-      <span class="go">See the Budget Workbook &rarr;</span>
+      <p>The monthly contribution is the whole engine here — and it has to come out of a real budget. The 23-tab Excel &amp; Google Sheets workbook helps you find that money and keep it flowing month after month. One-time $22.99 (no monthly app fees), with a Free Lite version to try first.</p>
+      <span class="go">Try the Budget Workbook (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

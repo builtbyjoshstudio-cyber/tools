@@ -36,6 +36,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var monthEl   = document.getElementById("schedule-months");
   var monthCap  = document.getElementById("schedule-month-caption");
   var monthRows = document.getElementById("schedule-month-rows");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn  = document.getElementById("clear-example");
+  var mvbText   = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var debtLink  = document.getElementById("debt-link");
 
   // ---------- helpers ----------
   function money(n) {
@@ -214,6 +219,10 @@ document.addEventListener("DOMContentLoaded", function () {
       savedOut.textContent = "—";
       chartEl.innerHTML = "";
       breakdown.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter loan amount for payment";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Make room for the payment";
+      if (debtLink) debtLink.href = "../debt-payoff-calculator/";
+      if (exampleNote) exampleNote.style.display = "none";
       renderSchedule(null, 0);
       return;
     }
@@ -228,6 +237,9 @@ document.addEventListener("DOMContentLoaded", function () {
       savedOut.textContent = "—";
       chartEl.innerHTML = "";
       breakdown.innerHTML = "";
+      if (mvbText) mvbText.textContent = money2(payment) + "/mo · Adjust term or extra";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Fit your " + money2(payment) + "/mo payment into your budget";
+      if (exampleNote) exampleNote.style.display = "none";
       renderSchedule(null, 0);
       return;
     }
@@ -245,6 +257,19 @@ document.addEventListener("DOMContentLoaded", function () {
     interOut.textContent = money(plan.totalInterest);
     savedOut.textContent = extra > 0 ? money(base.totalInterest - plan.totalInterest) : "$0";
 
+    if (mvbText) mvbText.textContent = money2(payment) + "/mo · " + futureDate(plan.months) + " payoff";
+    if (funnelEyebrow) funnelEyebrow.textContent = "Fit your " + money2(payment) + "/mo payment into your budget";
+    if (debtLink) {
+      debtLink.href = extra > 0
+        ? "../debt-payoff-calculator/?extra=" + encodeURIComponent(Math.round(extra))
+        : "../debt-payoff-calculator/";
+    }
+    if (exampleNote) {
+      var isEx = amountEl.value === amountEl.defaultValue && aprEl.value === aprEl.defaultValue &&
+        termEl.value === "60" && extraEl.value === extraEl.defaultValue;
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
+
     drawChart(plan.curve, base.curve, principal);
     renderBreakdown(principal, plan.totalInterest, payment, extra, plan.months);
     renderSchedule(plan, extra);
@@ -256,8 +281,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var STORE_KEY = "tynkr-loan-payment-calculator-v1";
   var MAX_AMOUNT = 1e15; // far above any real loan; String() stays plain (no "e+") below 1e21
   var TERMS = [].map.call(termEl.options, function (o) { return o.value; });
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn   = document.getElementById("reset-btn");
   var copyBtn    = document.getElementById("copy-link-btn");
+  var printBtn   = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
   var statusTimer;
 
@@ -313,6 +340,17 @@ document.addEventListener("DOMContentLoaded", function () {
       return Object.keys(s).length > 0 && JSON.stringify(s) !== JSON.stringify(DEFAULTS);
     } catch (e) { return false; }
   }
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      amountEl.value = "";
+      aprEl.value = "0";
+      extraEl.value = "0";
+      save();
+      render();
+      amountEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     if ((JSON.stringify(current()) !== JSON.stringify(DEFAULTS) || savedDiffers()) &&
         !confirm("Reset to the example loan? Your saved numbers in this browser will be cleared.")) return;
@@ -326,31 +364,48 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 3000);
   }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    var ok = false;
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { ok = document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(ta);
-    copyBtn.focus();
-    showStatus(ok ? "Link copied" : "Couldn't copy the link");
+  function copyText(text, okMsg, errMsg, focusEl) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      var ok = false;
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Loan Payment Summary (" + money(num(amountEl, 0)) + " at " + num(aprEl, 0) + "% APR)",
+        "Monthly payment: " + heroPay.textContent + " (" + heroSub.textContent + ")",
+        "Payoff date: " + payoffOut.textContent,
+        "Total interest: " + interOut.textContent,
+        "Saved by paying extra: " + savedOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
   }
   copyBtn.addEventListener("click", function () {
     var s = current();
     var url = location.origin + location.pathname + "?amount=" + s.amount + "&apr=" + s.apr +
       "&term=" + s.term + "&extra=" + s.extra;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { showStatus("Link copied"); },
-        function () { fallbackCopy(url); });
-    } else {
-      fallbackCopy(url);
-    }
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   [amountEl, aprEl, termEl, extraEl].forEach(function (el) {
     el.addEventListener("input", render);

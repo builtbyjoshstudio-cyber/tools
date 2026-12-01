@@ -45,7 +45,10 @@
 
 /* payment schedule */
 .schedule { grid-column:1 / -1; min-width:0; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
-.schedule summary { cursor:pointer; font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label); text-transform:uppercase; color:var(--accent); }
+.schedule summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:10px 0; cursor:pointer; font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label); text-transform:uppercase; color:var(--accent); list-style:none; }
+.schedule summary::-webkit-details-marker { display:none; }
+.schedule summary::after { content:"+"; font-family:var(--font-mono); font-size:15px; flex:none; }
+.schedule[open] > summary::after { content:"\2212"; }
 .schedule-scroll { overflow-x:auto; margin-top:12px; }
 .schedule-table { width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12px; color:var(--ink); }
 .schedule-table caption { text-align:left; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; }

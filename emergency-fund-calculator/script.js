@@ -34,6 +34,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var fundedOut  = document.getElementById("funded-output");
   var chartEl    = document.getElementById("chart");
   var checkpoints = document.getElementById("checkpoints");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn   = document.getElementById("clear-example");
+  var mvbText    = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
 
   // ---------- helpers ----------
   function money(n) {
@@ -125,6 +129,9 @@ document.addEventListener("DOMContentLoaded", function () {
       fundedOut.textContent = "—";
       chartEl.innerHTML = "";
       checkpoints.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter essential expenses to size fund";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Find the monthly savings";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -153,6 +160,21 @@ document.addEventListener("DOMContentLoaded", function () {
       heroSub.textContent += " Fully funded in " + monthsToText(monthsToGoal) + " at " + money(monthly) + "/mo.";
     }
 
+    if (mvbText) {
+      mvbText.textContent = money(target) + " · " + (remaining > 0 ? money(remaining) + " to save" : "Fully covered");
+    }
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = remaining > 0
+        ? "Close your " + money(remaining) + " safety-net gap"
+        : "Keep your emergency fund topped up";
+    }
+    if (exampleNote) {
+      var isEx = [expensesEl, currentEl, monthlyEl, coverageEl].every(function (el) {
+        return el.value === el.defaultValue;
+      });
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
+
     drawChart(current, monthly, target, monthsToGoal || 1);
     renderCheckpoints(expenses, current, monthly, coverage);
   }
@@ -168,8 +190,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { key: "monthly",  el: monthlyEl,  min: 0, max: MONEY_MAX },
     { key: "months",   el: coverageEl, min: 1, max: 12, whole: true }
   ];
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn    = document.getElementById("reset-inputs");
   var copyBtn     = document.getElementById("copy-link");
+  var printBtn    = document.getElementById("print-results");
   var shareStatus = document.getElementById("share-status");
   var statusTimer = null;
 
@@ -212,6 +236,17 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) {}
   }
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      expensesEl.value = "";
+      currentEl.value = "0";
+      monthlyEl.value = "0";
+      save();
+      render();
+      expensesEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     function differs(src) { return FIELDS.some(function (f) { return clean(f, src[f.key]) !== clean(f, f.el.defaultValue); }); }
     // In a link view the saved numbers aren't on screen, so check them too.
@@ -224,31 +259,49 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   });
 
-  copyBtn.addEventListener("click", function () {
-    var s = readState(), p = new URLSearchParams();
-    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
-    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
-    function done(ok) {
-      clearTimeout(statusTimer);
-      shareStatus.textContent = ok ? "Link copied" : "Couldn't copy the link";
-      statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
-    }
+  function showStatus(msg) {
+    clearTimeout(statusTimer);
+    shareStatus.textContent = msg;
+    statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
     function fallback() {
       var ta = document.createElement("textarea");
-      ta.value = url;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
       var ok = false;
       try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
-      copyBtn.focus();
-      return ok;
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallback()); });
-    } else done(fallback());
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
+    } else fallback();
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Emergency Fund Target",
+        "Target fund: " + heroTarget.textContent + " (" + heroSub.textContent + ")",
+        "Covered today: " + coveredOut.textContent,
+        "Still to save: " + remainOut.textContent,
+        "Fully funded: " + fundedOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
+  }
+  copyBtn.addEventListener("click", function () {
+    var s = readState(), p = new URLSearchParams();
+    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
+    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   [expensesEl, currentEl, monthlyEl, coverageEl].forEach(function (el) {
     el.addEventListener("input", render);

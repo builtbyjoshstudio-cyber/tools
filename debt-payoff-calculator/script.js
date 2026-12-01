@@ -40,6 +40,17 @@ document.addEventListener("DOMContentLoaded", function () {
   var planDetails  = document.getElementById("plan-details");
   var planSummary  = document.getElementById("plan-summary");
   var planMonths   = document.getElementById("plan-months");
+  var exampleNote  = document.getElementById("example-note");
+  var clearBtn     = document.getElementById("clear-example");
+  var undoToast    = document.getElementById("undo-toast");
+  var undoMsg      = document.getElementById("undo-msg");
+  var undoBtn      = document.getElementById("undo-btn");
+  var mvbText      = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var extraCapNote = document.getElementById("extra-cap-note");
+  var EXTRA_MAX    = 50000;
+  var undoState    = null;
+  var undoTimer    = null;
 
   // ---------- helpers ----------
   function money(n) {
@@ -73,9 +84,36 @@ document.addEventListener("DOMContentLoaded", function () {
     return "$" + (c % 100 ? payCents : payWhole).format(c / 100);
   }
 
+  function showUndo(name, debt, index) {
+    undoState = { debt: debt, index: index };
+    if (undoMsg) undoMsg.textContent = 'Removed "' + (name || "debt") + '".';
+    if (undoToast) undoToast.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(function () {
+      undoState = null;
+      if (undoToast) undoToast.hidden = true;
+    }, 6000);
+  }
+  function hideUndo() {
+    undoState = null;
+    clearTimeout(undoTimer);
+    if (undoToast) undoToast.hidden = true;
+  }
+  if (undoBtn) {
+    undoBtn.addEventListener("click", function () {
+      if (!undoState) return;
+      var saved = undoState;
+      hideUndo();
+      if (rowsEl.children.length >= MAX_DEBTS) return;
+      var before = rowsEl.children[saved.index] || null;
+      addRow(saved.debt.name, saved.debt.bal, saved.debt.apr, saved.debt.min, before);
+      onEdit();
+    });
+  }
+
   // ---------- debt rows ----------
   var rowSeq = 0;
-  function addRow(name, balance, apr, min) {
+  function addRow(name, balance, apr, min, insertBefore) {
     if (rowsEl.children.length >= MAX_DEBTS) return;
     var id = ++rowSeq;
     var row = document.createElement("div");
@@ -86,11 +124,20 @@ document.addEventListener("DOMContentLoaded", function () {
       '<input type="number" class="form-input d-apr"  aria-label="APR %" placeholder="APR %"   min="0" step="0.1" inputmode="decimal" value="' + (apr != null ? apr : "") + '">' +
       '<input type="number" class="form-input d-min"  aria-label="Min/mo" placeholder="Min/mo"  min="0" step="10" inputmode="numeric" value="' + (min != null ? min : "") + '">' +
       '<button type="button" class="d-remove" aria-label="Remove debt">&times;</button>';
-    rowsEl.appendChild(row);
+    if (insertBefore) rowsEl.insertBefore(row, insertBefore);
+    else rowsEl.appendChild(row);
     row.querySelector(".d-remove").addEventListener("click", function () {
+      var idx = Array.prototype.indexOf.call(rowsEl.children, row);
+      var removed = {
+        name: row.querySelector(".d-name").value,
+        bal: row.querySelector(".d-bal").value,
+        apr: row.querySelector(".d-apr").value,
+        min: row.querySelector(".d-min").value
+      };
       row.remove();
       syncAddBtn();
       onEdit();
+      showUndo(removed.name, removed, idx);
     });
     row.querySelectorAll("input").forEach(function (inp) {
       inp.addEventListener("input", onEdit);
@@ -276,6 +323,9 @@ document.addEventListener("DOMContentLoaded", function () {
       freeDateOut.textContent = "—"; interestOut.textContent = "—"; savedOut.textContent = "—";
       orderList.innerHTML = ""; chartEl.innerHTML = ""; compareBody.innerHTML = "";
       if (verdict) verdict.textContent = "";
+      if (mvbText) mvbText.textContent = "Add a debt to see payoff date";
+      if (funnelEyebrow) funnelEyebrow.textContent = extra > 0 ? "Fund your " + money(extra) + "/mo extra payment" : "Find extra money for debt payoff";
+      if (exampleNote) exampleNote.style.display = "none";
       showPlan(null);
       return;
     }
@@ -286,6 +336,22 @@ document.addEventListener("DOMContentLoaded", function () {
     var aval = simulate(debts, extra, "avalanche");
     var hyb  = simulate(debts, extra, "hybrid");
 
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = extra > 0
+        ? "Fund your " + money(extra) + "/mo extra payment"
+        : "Find extra money for debt payoff";
+    }
+    if (exampleNote) {
+      var curState = readState();
+      var isEx = curState.extra === DEFAULT_STATE.extra && curState.strategy === DEFAULT_STATE.strategy &&
+        curState.debts.length === DEFAULT_STATE.debts.length &&
+        curState.debts.every(function (d, idx) {
+          var def = DEFAULT_STATE.debts[idx];
+          return d.name === def.name && d.bal === def.bal && d.apr === def.apr && d.min === def.min;
+        });
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
+
     // stalled = minimum payments don't cover interest
     if (primary.stalled) {
       heroMonths.textContent = "Never";
@@ -295,12 +361,17 @@ document.addEventListener("DOMContentLoaded", function () {
       savedOut.textContent = "—";
       orderList.innerHTML = "";
       chartEl.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Payments too low — raise minimums or extra";
       showPlan(null);
     } else {
       var saved = baseline.totalInterest - primary.totalInterest;
       var sooner = baseline.months - primary.months;
 
       heroMonths.textContent = monthsToText(primary.months);
+      if (mvbText) {
+        mvbText.textContent = "Debt-free in " + monthsToText(primary.months) +
+          (saved > 0 && !baseline.stalled ? " · Save " + money(saved) : "");
+      }
       // a stalled baseline stopped early, so its months and interest aren't a real total
       if (baseline.stalled) {
         heroSub.textContent = "Paying only the minimums would never make you debt-free — your plan gets you there in " + monthsToText(primary.months) + ".";
@@ -390,8 +461,10 @@ document.addEventListener("DOMContentLoaded", function () {
     extra: 150,
     strategy: "avalanche"
   };
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn   = document.getElementById("reset-inputs");
   var copyBtn    = document.getElementById("copy-link");
+  var printBtn   = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
 
   // a number in [0, max], or null for an empty or unreadable field
@@ -412,7 +485,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!raw || typeof raw !== "object") raw = {};
     var debts = Array.isArray(raw.debts) ? raw.debts.slice(0, MAX_DEBTS).map(cleanDebt).filter(Boolean) : [];
     if (!Array.isArray(raw.debts) || (raw.debts.length && !debts.length)) debts = DEFAULT_STATE.debts;
-    var extra = cleanNum(raw.extra, 2000);
+    var extra = cleanNum(raw.extra, EXTRA_MAX);
     return {
       debts: debts,
       extra: extra === null ? DEFAULT_STATE.extra : extra,
@@ -429,12 +502,27 @@ document.addEventListener("DOMContentLoaded", function () {
         min: row.querySelector(".d-min").value
       }));
     });
-    return { debts: debts, extra: cleanNum(extraInput.value, 2000), strategy: strategySel.value };
+    return { debts: debts, extra: cleanNum(extraInput.value, EXTRA_MAX), strategy: strategySel.value };
+  }
+  function syncExtraRange(extraVal) {
+    var v = Number(extraVal) || 0;
+    if (v > 2000) {
+      var cap = Math.min(EXTRA_MAX, Math.ceil(v / 500) * 500);
+      extraInput.max = String(cap);
+      if (extraCapNote) {
+        extraCapNote.hidden = false;
+        extraCapNote.textContent = "Slider extended to " + money(cap) + "/mo to match your linked extra payment.";
+      }
+    } else {
+      extraInput.max = "2000";
+      if (extraCapNote) { extraCapNote.hidden = true; extraCapNote.textContent = ""; }
+    }
   }
   function applyState(s) {
     rowsEl.innerHTML = "";
     s.debts.forEach(function (x) { addRow(x.name, x.bal, x.apr, x.min); });
     syncAddBtn();
+    syncExtraRange(s.extra);
     extraInput.value = s.extra;
     strategySel.value = s.strategy;
   }
@@ -458,7 +546,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function withUrlParams(base) {
     var p = new URLSearchParams(window.location.search);
     var s = { debts: base.debts, extra: base.extra, strategy: base.strategy };
-    var extra = p.has("extra") ? cleanNum(p.get("extra"), 2000) : null;
+    var extra = p.has("extra") ? cleanNum(p.get("extra"), EXTRA_MAX) : null;
     if (extra !== null) s.extra = extra;
     if (STRATEGIES.indexOf(p.get("strategy")) >= 0) s.strategy = p.get("strategy");
     var debts = [];
@@ -486,7 +574,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 4000);
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, okMsg, errMsg, focusEl) {
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
@@ -497,33 +585,60 @@ document.addEventListener("DOMContentLoaded", function () {
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) {}
     ta.remove();
-    copyBtn.focus();
-    showStatus(ok ? "Link copied" : "Couldn't copy the link");
+    if (focusEl) focusEl.focus();
+    showStatus(ok ? okMsg : errMsg);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, function () { fallbackCopy(text, okMsg, errMsg, focusEl); });
+    } else {
+      fallbackCopy(text, okMsg, errMsg, focusEl);
+    }
   }
 
   // ---------- init ----------
-  addBtn.addEventListener("click", function () { addRow(); onEdit(); });
+  addBtn.addEventListener("click", function () { hideUndo(); addRow(); onEdit(); });
   extraInput.addEventListener("input", onEdit);
   strategySel.addEventListener("change", onEdit);
   planDetails.addEventListener("toggle", renderMonths);
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      hideUndo();
+      applyState({ debts: [{ name: "", bal: "", apr: "", min: "" }], extra: 0, strategy: strategySel.value });
+      onEdit();
+      var first = rowsEl.querySelector(".d-name");
+      if (first) first.focus();
+    });
+  }
   resetBtn.addEventListener("click", function () {
     // a link view shows the link's numbers, not yours: if any are saved, ask before deleting them
     var hasSaved = false;
     try { hasSaved = localStorage.getItem(STORE_KEY) !== null; } catch (e) {}
     if ((hasSaved || JSON.stringify(readState()) !== JSON.stringify(DEFAULT_STATE)) &&
         !confirm("Reset to the example debts? This clears the numbers saved in this browser.")) return;
+    hideUndo();
     applyState(DEFAULT_STATE);
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     calculate();
   });
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Debt Payoff Plan (" + strategySel.options[strategySel.selectedIndex].text + ")",
+        "Extra payment: " + (extraBubble ? extraBubble.textContent : ""),
+        "Debt-free in: " + heroMonths.textContent + " (" + freeDateOut.textContent + ")",
+        "Total interest: " + interestOut.textContent,
+        "Interest saved vs minimums: " + savedOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
+  }
   copyBtn.addEventListener("click", function () {
-    var url = shareUrl();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { showStatus("Link copied"); }, function () { fallbackCopy(url); });
-    } else {
-      fallbackCopy(url);
-    }
+    copyText(shareUrl(), "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   // first visit = the seeded example; nothing is stored until something changes
   applyState(withUrlParams(loadSaved() || DEFAULT_STATE));

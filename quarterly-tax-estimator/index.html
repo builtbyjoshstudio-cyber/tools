@@ -253,102 +253,113 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your year</div>
-      <div class="controls-3">
-        <div class="input-group">
-          <label class="input-label" for="net-profit">Expected annual net profit</label>
-          <input type="number" id="net-profit" class="form-input" value="80000" min="0" step="1000" inputmode="numeric">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="filing-status">Filing status</label>
-          <select id="filing-status" class="form-input">
-            <option value="single" selected>Single</option>
-            <option value="mfj">Married filing jointly</option>
-          </select>
+        <div class="role">1. Your year</div>
+        <div class="controls-3">
+          <div class="input-group">
+            <label class="input-label" for="net-profit">Expected annual net profit</label>
+            <input type="number" id="net-profit" class="form-input" value="80000" min="0" step="1000" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="filing-status">Filing status</label>
+            <select id="filing-status" class="form-input">
+              <option value="single" selected>Single</option>
+              <option value="mfj">Married filing jointly</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="state-rate">State income tax (%, optional)</label>
+            <input type="number" id="state-rate" class="form-input" value="0" min="0" max="15" step="0.1" inputmode="decimal">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="state-rate">State income tax (%, optional)</label>
-          <input type="number" id="state-rate" class="form-input" value="0" min="0" max="15" step="0.1" inputmode="decimal">
+        <details class="more-inputs" id="more-inputs">
+          <summary>Day job, withholding &amp; last year's tax (optional)</summary>
+          <div class="controls-3" style="margin-top:14px;">
+            <div class="input-group">
+              <label class="input-label" for="w2-wages">Your W-2 wages for the year</label>
+              <input type="number" id="w2-wages" class="form-input" value="0" min="0" step="1000" inputmode="numeric">
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="other-income">Other income (spouse's pay, interest)</label>
+              <input type="number" id="other-income" class="form-input" value="0" min="0" step="1000" inputmode="numeric">
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="withheld">Federal tax withheld this year</label>
+              <input type="number" id="withheld" class="form-input" value="0" min="0" step="100" inputmode="numeric">
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="last-year-tax">Last year's total tax (2025 Form 1040 line 24, minus refundable credits on lines 27a-30)</label>
+              <input type="number" id="last-year-tax" class="form-input" value="" min="0" step="100" inputmode="numeric" placeholder="Optional">
+            </div>
+            <div class="input-group">
+              <label class="check-row" for="high-agi">
+                <input type="checkbox" id="high-agi" class="check-tap">
+                <span>Last year's AGI was over $150,000</span>
+              </label>
+            </div>
+          </div>
+          <p class="note">Your own W-2 wages count toward the $184,500 Social Security cap, so less of your profit gets the 12.4% part of SE tax; a spouse's pay doesn't. Withholding is the year's total from W-2 box 2 (both spouses if filing jointly). Last year's tax unlocks the safe-harbor minimum; leave it blank if you didn't file for 2025.</p>
+        </details>
+        <p class="note" style="margin-top:14px;">Net profit = 1099/self-employment income minus business expenses. Uses 2026 federal figures and the standard deduction.</p>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-btn">Reset to the example</button>
         </div>
       </div>
-      <p class="note" style="margin-top:14px;">Net profit = 1099/self-employment income minus business expenses. Uses 2026 federal figures and the standard deduction. Have a paycheck or other income too? Add it under Your payments.</p>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-btn">Reset to the example</button>
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="tax-results" data-print-title="Quarterly Tax Estimate">
+        <div class="anatomy-stage">
+          <span class="stage-label">Set aside per quarter</span>
+          <span class="stage-value" id="hero-quarterly">$4,162</span>
+          <span class="stage-sub" id="hero-sub">A quarter of your estimated annual federal tax.</span>
+          <div class="tool-actions">
+            <button type="button" class="btn" id="copy-results">Copy results</button>
+            <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+            <button type="button" class="btn" id="print-results">Print</button>
+            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="stat-trio">
+          <div class="glass-lite stat-cell"><span class="k">Self-employment tax</span><span class="v" id="se-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Federal income tax</span><span class="v" id="fed-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Year's federal tax</span><span class="v" id="total-output">—</span></div>
+        </div>
+
+        <div class="role" style="margin-top:22px;">Your payments</div>
+        <div class="anatomy-labels" id="due-dates"></div>
+
+        <div id="safe-harbor" hidden>
+          <div class="role" style="margin-top:22px;">Penalty-safe minimum per quarter</div>
+          <div class="anatomy-labels" id="safe-harbor-rows"></div>
+        </div>
+
+        <div class="role" style="margin-top:22px;">How it's calculated</div>
+        <div class="anatomy-labels" id="calc-breakdown"></div>
+        <p class="note">Estimates use 2026 federal figures: 15.3% SE tax on 92.35% of net profit (none if that's under $400; Social Security portion capped at $184,500, less your own W-2 wages), the deduction for half of SE tax, the standard deduction, the 20% QBI deduction (on profit minus half of SE tax, capped at 20% of taxable income, $400 minimum with $1,000+ of business income), and ordinary income brackets. Above $201,750 of taxable income ($403,500 joint) the QBI deduction depends on your business type and wages paid, so only the $400 minimum is used. Other income is taxed at ordinary rates. Credits and retirement contributions aren't modeled.</p>
+        <a class="xlink" id="rate-link" href="../freelance-rate-calculator/">
+          Is your rate high enough to cover this? Check it &rarr;
+        </a>
       </div>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label">Set aside per quarter</span>
-        <span class="stage-value" id="hero-quarterly">$0</span>
-        <span class="stage-sub" id="hero-sub">A quarter of your estimated annual federal tax.</span>
-        <div class="tool-actions">
-          <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-          <span class="copy-status" id="copy-status" role="status"></span>
-        </div>
-      </div>
-
-      <div class="stat-trio">
-        <div class="glass-lite stat-cell"><span class="k">Self-employment tax</span><span class="v" id="se-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Federal income tax</span><span class="v" id="fed-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Year's federal tax</span><span class="v" id="total-output">—</span></div>
-      </div>
-
-      <div class="role" style="margin-top:22px;">Your payments</div>
-      <div class="anatomy-labels" id="due-dates"></div>
-
-      <details class="more-inputs" id="more-inputs">
-        <summary>Day job, withholding &amp; last year's tax (optional)</summary>
-        <div class="controls-3" style="margin-top:14px;">
-          <div class="input-group">
-            <label class="input-label" for="w2-wages">Your W-2 wages for the year</label>
-            <input type="number" id="w2-wages" class="form-input" value="0" min="0" step="1000" inputmode="numeric">
-          </div>
-          <div class="input-group">
-            <label class="input-label" for="other-income">Other income (spouse's pay, interest)</label>
-            <input type="number" id="other-income" class="form-input" value="0" min="0" step="1000" inputmode="numeric">
-          </div>
-          <div class="input-group">
-            <label class="input-label" for="withheld">Federal tax withheld this year</label>
-            <input type="number" id="withheld" class="form-input" value="0" min="0" step="100" inputmode="numeric">
-          </div>
-          <div class="input-group">
-            <label class="input-label" for="last-year-tax">Last year's total tax (2025 Form 1040 line 24, minus refundable credits on lines 27a-30)</label>
-            <input type="number" id="last-year-tax" class="form-input" value="" min="0" step="100" inputmode="numeric" placeholder="Optional">
-          </div>
-          <div class="input-group" style="flex-direction:row; align-items:center; gap:12px;">
-            <input type="checkbox" id="high-agi" style="width:18px; height:18px; cursor:pointer; accent-color:var(--accent);">
-            <label for="high-agi" style="cursor:pointer;">Last year's AGI was over $150,000</label>
-          </div>
-        </div>
-        <p class="note">Your own W-2 wages count toward the $184,500 Social Security cap, so less of your profit gets the 12.4% part of SE tax; a spouse's pay doesn't. Withholding is the year's total from W-2 box 2 (both spouses if filing jointly). Last year's tax unlocks the safe-harbor minimum; leave it blank if you didn't file for 2025.</p>
-      </details>
-
-      <div id="safe-harbor" hidden>
-        <div class="role" style="margin-top:22px;">Penalty-safe minimum per quarter</div>
-        <div class="anatomy-labels" id="safe-harbor-rows"></div>
-      </div>
-
-      <div class="role" style="margin-top:22px;">How it's calculated</div>
-      <div class="anatomy-labels" id="calc-breakdown"></div>
-      <p class="note">Estimates use 2026 federal figures: 15.3% SE tax on 92.35% of net profit (none if that's under $400; Social Security portion capped at $184,500, less your own W-2 wages), the deduction for half of SE tax, the standard deduction, the 20% QBI deduction (on profit minus half of SE tax, capped at 20% of taxable income, $400 minimum with $1,000+ of business income), and ordinary income brackets. Above $201,750 of taxable income ($403,500 joint) the QBI deduction depends on your business type and wages paid, so only the $400 minimum is used. Other income is taxed at ordinary rates. Credits and retirement contributions aren't modeled.</p>
-      <a class="xlink" href="../freelance-rate-calculator/"
-         style="display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-                font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label);
-                text-transform:uppercase; color:var(--accent); text-decoration:none;">
-        Is your rate high enough to cover this? Check it &rarr;
-      </a>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Per quarter</span><strong id="mvb-text">$4,162/qtr · $16,648/yr</strong></div>
+      <a href="#tax-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
     <!-- FUNNEL CTA → Creator Finance OS -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/creator-finance-os.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Never scramble at the deadline</div>
+      <div class="eyebrow" id="funnel-eyebrow">Set aside $4,162/quarter automatically</div>
       <h2>Creator Finance OS</h2>
-      <p>The estimate is the easy part — the hard part is having the money sitting there on June 15. Finance OS tracks your income, expenses, and tax set-asides all year so each quarterly payment is already funded.</p>
-      <span class="go">See Creator Finance OS &rarr;</span>
+      <p>The estimate is the easy part — the hard part is having the cash waiting on each IRS due date. Creator Finance OS tracks your income, expenses, budgets, and quarterly tax set-asides in one Notion workspace. Works on free Notion &middot; $19.99 one-time &middot; Free Lite version included.</p>
+      <span class="go">Try Creator Finance OS (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

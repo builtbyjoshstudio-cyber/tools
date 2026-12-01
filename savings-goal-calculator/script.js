@@ -35,6 +35,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var interestOut = document.getElementById("interest-output");
   var chartEl   = document.getElementById("chart");
   var deadlines = document.getElementById("deadlines");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn  = document.getElementById("clear-example");
+  var mvbText   = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
 
   var HARD_CAP = 1201; // > 100 yrs; guards goals that can't be reached
 
@@ -152,6 +156,9 @@ document.addEventListener("DOMContentLoaded", function () {
       interestOut.textContent = "—";
       chartEl.innerHTML = "";
       deadlines.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter goal amount to get a date";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Free up the monthly amount";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -163,6 +170,9 @@ document.addEventListener("DOMContentLoaded", function () {
       depositOut.textContent = "—";
       interestOut.textContent = "—";
       chartEl.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Raise monthly pace to reach goal";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Protect your " + money(monthly) + "/mo toward your goal";
+      if (exampleNote) exampleNote.style.display = "none";
       renderDeadlines(goal, saved, apy);
       return;
     }
@@ -178,6 +188,15 @@ document.addEventListener("DOMContentLoaded", function () {
     timeOut.textContent = sim.months === 0 ? "Done" : monthsToText(sim.months);
     depositOut.textContent = sim.months === 0 ? money(0) : money(sim.deposited);
     interestOut.textContent = money(sim.interest);
+
+    if (mvbText) mvbText.textContent = heroDate.textContent + " · " + timeOut.textContent;
+    if (funnelEyebrow) funnelEyebrow.textContent = "Protect your " + money(monthly) + "/mo toward your goal";
+    if (exampleNote) {
+      var isEx = [goalEl, savedEl, apyEl, monthlyEl].every(function (el) {
+        return el.value === el.defaultValue;
+      });
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
 
     drawChart(sim.curve, goal);
     renderDeadlines(goal, saved, apy);
@@ -195,8 +214,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { key: "apy",     el: apyEl,     min: 0,  max: 15 },
     { key: "monthly", el: monthlyEl, min: 25, max: 2000, step: 25 }
   ];
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn    = document.getElementById("reset-inputs");
   var copyBtn     = document.getElementById("copy-link");
+  var printBtn    = document.getElementById("print-results");
   var shareStatus = document.getElementById("share-status");
   var statusTimer = null;
 
@@ -236,6 +257,16 @@ document.addEventListener("DOMContentLoaded", function () {
   FIELDS.forEach(function (f) { if (params.has(f.key)) fromLink[f.key] = params.get(f.key); });
   applyState(fromLink);
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      goalEl.value = "";
+      savedEl.value = "0";
+      save();
+      render();
+      goalEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     var changed = FIELDS.some(function (f) { return clean(f, f.el.value) !== clean(f, f.el.defaultValue); });
     // a link view shows the link's numbers, not yours: if any are saved, ask before deleting them
@@ -246,33 +277,51 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   });
 
-  copyBtn.addEventListener("click", function () {
-    var s = readState(), p = new URLSearchParams();
-    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
-    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
-    function done(ok) {
-      clearTimeout(statusTimer);
-      shareStatus.textContent = ok ? "Link copied" : "Couldn't copy the link";
-      statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
-    }
+  function showStatus(msg) {
+    clearTimeout(statusTimer);
+    shareStatus.textContent = msg;
+    statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
     function fallback() {
       var ta = document.createElement("textarea"), ok = false;
-      ta.value = url;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
-      copyBtn.focus();
-      done(ok);
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
     } else {
       fallback();
     }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Savings Goal Timeline (" + money(num(goalEl, 0)) + " goal)",
+        "Goal date: " + heroDate.textContent + " (" + heroSub.textContent + ")",
+        "Time to goal: " + timeOut.textContent,
+        "You'll deposit: " + depositOut.textContent,
+        "Interest chips in: " + interestOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
+  }
+  copyBtn.addEventListener("click", function () {
+    var s = readState(), p = new URLSearchParams();
+    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
+    var url = location.href.split("#")[0].split("?")[0] + "?" + p.toString();
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   function onEdit() {
     render();

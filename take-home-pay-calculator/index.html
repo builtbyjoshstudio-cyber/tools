@@ -261,82 +261,92 @@
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <div class="glass type-card" style="margin-top:22px;">
-      <div class="role">1. Your pay</div>
-      <div class="controls-4">
-        <div class="input-group">
-          <label class="input-label" for="salary">Your annual salary (gross, one job)</label>
-          <input type="number" id="salary" class="form-input" value="60000" min="0" max="1000000000" step="1000" inputmode="numeric">
+    <div class="calc-layout">
+      <!-- INPUT CARD -->
+      <div class="glass type-card">
+        <div id="example-note">
+          <span>Example numbers loaded — type yours or clear to start fresh.</span>
+          <button type="button" id="clear-example">Clear</button>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="filing-status">Filing status</label>
-          <select id="filing-status" class="form-input">
-            <option value="single" selected>Single</option>
-            <option value="mfj">Married, one earner</option>
-            <option value="mfj2">Married, both work</option>
-          </select>
+        <div class="role">1. Your pay</div>
+        <div class="controls-4">
+          <div class="input-group">
+            <label class="input-label" for="salary">Your annual salary (gross, one job)</label>
+            <input type="number" id="salary" class="form-input" value="60000" min="0" max="1000000000" step="1000" inputmode="numeric">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="filing-status">Filing status</label>
+            <select id="filing-status" class="form-input">
+              <option value="single" selected>Single</option>
+              <option value="mfj">Married, one earner</option>
+              <option value="mfj2">Married, both work</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="frequency">Paid how often?</label>
+            <select id="frequency" class="form-input">
+              <option value="52">Weekly (52/yr)</option>
+              <option value="26" selected>Every two weeks (26/yr)</option>
+              <option value="24">Twice a month (24/yr)</option>
+              <option value="12">Monthly (12/yr)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="state-rate">State income tax (%, optional)</label>
+            <input type="number" id="state-rate" class="form-input" value="0" min="0" max="15" step="0.1" inputmode="decimal">
+          </div>
         </div>
-        <div class="input-group">
-          <label class="input-label" for="frequency">Paid how often?</label>
-          <select id="frequency" class="form-input">
-            <option value="52">Weekly (52/yr)</option>
-            <option value="26" selected>Every two weeks (26/yr)</option>
-            <option value="24">Twice a month (24/yr)</option>
-            <option value="12">Monthly (12/yr)</option>
-          </select>
+        <div class="input-group controls-extra">
+          <label class="input-label" for="k401">Traditional 401(k) contribution <span id="k401-bubble" style="color:var(--accent); font-family:var(--font-mono);">5% of gross</span></label>
+          <input type="range" id="k401" class="form-input-range" min="0" max="25" value="5" step="1">
         </div>
-        <div class="input-group">
-          <label class="input-label" for="state-rate">State income tax (%, optional)</label>
-          <input type="number" id="state-rate" class="form-input" value="0" min="0" max="15" step="0.1" inputmode="decimal">
+        <div class="tool-actions">
+          <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
         </div>
+        <p class="note" style="margin-top:14px;">Uses 2026 federal figures with the standard deduction and no other income. Married and both working? Enter your own salary and pick "both work" — it matches a W-4 with the Step 2 box checked. Two-earner couples who skip W-4 Step 2 usually owe at tax time. The 401(k) stops at the 2026 IRS limit of $24,500. Age-50+ catch-ups, health premiums, HSA/FSA, local taxes, and other W-4 extras aren't modeled — your real stub will differ a little.</p>
       </div>
-      <div class="input-group controls-extra">
-        <label class="input-label" for="k401">Traditional 401(k) contribution <span id="k401-bubble" style="color:var(--accent); font-family:var(--font-mono);">5% of gross</span></label>
-        <input type="range" id="k401" class="form-input-range" min="0" max="25" value="5" step="1">
+
+      <!-- RESULTS -->
+      <div class="glass anatomy" id="pay-results" data-print-title="Take-Home Pay Breakdown">
+        <div class="anatomy-stage">
+          <span class="stage-label" id="stage-label">Take-home every two weeks</span>
+          <span class="stage-value" id="hero-net">$1,836.54</span>
+          <span class="stage-sub" id="hero-sub">After federal tax, FICA, and your 401(k) contribution.</span>
+        </div>
+
+        <div class="stat-trio">
+          <div class="glass-lite stat-cell"><span class="k">Monthly take-home</span><span class="v" id="monthly-output">—</span></div>
+          <div class="glass-lite stat-cell"><span class="k">Effective tax rate</span><span class="v" id="rate-output">—</span></div>
+          <div class="glass-lite stat-cell pos"><span class="k">Annual take-home</span><span class="v" id="annual-output">—</span></div>
+        </div>
+
+        <div class="tool-actions">
+          <button type="button" class="btn" id="copy-results">Copy results</button>
+          <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+          <button type="button" class="btn" id="print-results">Print</button>
+          <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="role" style="margin-top:22px;">Where each paycheck goes</div>
+        <div class="anatomy-labels" id="paycheck-split"></div>
+        <p class="note">FICA runs on gross wages; federal income tax runs on what's left after your 401(k) and the standard deduction. That's why pre-tax saving shrinks your check by less than the contribution.</p>
+        <a class="xlink" id="budget-link" href="../budget-calculator/">
+          Now put the monthly number to work — build your budget on it &rarr;
+        </a>
       </div>
-      <div class="tool-actions">
-        <button type="button" class="btn" id="reset-inputs" aria-label="Reset to the example">Reset</button>
-      </div>
-      <p class="note" style="margin-top:14px;">Uses 2026 federal figures with the standard deduction and no other income. Married and both working? Enter your own salary and pick "both work" — it matches a W-4 with the Step 2 box checked. Two-earner couples who skip W-4 Step 2 usually owe at tax time. The 401(k) stops at the 2026 IRS limit of $24,500. Age-50+ catch-ups, health premiums, HSA/FSA, local taxes, and other W-4 extras aren't modeled — your real stub will differ a little.</p>
     </div>
 
-    <!-- RESULTS -->
-    <div class="glass anatomy" style="margin-top:18px;">
-      <div class="anatomy-stage">
-        <span class="stage-label" id="stage-label">Take-home every two weeks</span>
-        <span class="stage-value" id="hero-net">$0</span>
-        <span class="stage-sub" id="hero-sub">After federal tax, FICA, and your 401(k) contribution.</span>
-      </div>
-
-      <div class="stat-trio">
-        <div class="glass-lite stat-cell"><span class="k">Monthly take-home</span><span class="v" id="monthly-output">—</span></div>
-        <div class="glass-lite stat-cell"><span class="k">Effective tax rate</span><span class="v" id="rate-output">—</span></div>
-        <div class="glass-lite stat-cell pos"><span class="k">Annual take-home</span><span class="v" id="annual-output">—</span></div>
-      </div>
-
-      <div class="tool-actions">
-        <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
-        <span class="tool-status" id="share-status" role="status" aria-live="polite"></span>
-      </div>
-
-      <div class="role" style="margin-top:22px;">Where each paycheck goes</div>
-      <div class="anatomy-labels" id="paycheck-split"></div>
-      <p class="note">FICA runs on gross wages; federal income tax runs on what's left after your 401(k) and the standard deduction. That's why pre-tax saving shrinks your check by less than the contribution.</p>
-      <a class="xlink" href="../budget-calculator/"
-         style="display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-                font-family:var(--font-ui); font-weight:600; font-size:12px; letter-spacing:var(--tracking-label);
-                text-transform:uppercase; color:var(--accent); text-decoration:none;">
-        Now put the monthly number to work — build your budget on it &rarr;
-      </a>
+    <div class="mobile-verdict-bar" id="mobile-verdict-bar">
+      <div class="mvb-copy"><span class="mvb-lbl">Take-home check</span><strong id="mvb-text">$1,836.54 · $3,979/mo</strong></div>
+      <a href="#pay-results" class="mvb-btn">Breakdown &darr;</a>
     </div>
 
     <!-- FUNNEL CTA → Ultimate Budget Workbook -->
     <a class="funnel" href="https://builtbyjoshstudio.com/products/ultimate-budget-workbook.html" target="_blank" rel="noopener">
-      <div class="eyebrow">Budget the real number</div>
+      <div class="eyebrow" id="funnel-eyebrow">Build a budget on your real $3,979/mo pay</div>
       <h2>Ultimate Budget Workbook</h2>
-      <p>Most budgets fail because they're built on the salary, not the paycheck. The workbook starts from your actual take-home and gives every dollar of it a job.</p>
-      <span class="go">See the Budget Workbook &rarr;</span>
+      <p>Most budgets fail because they're built on the salary, not the paycheck. The 23-tab Excel &amp; Google Sheets workbook starts from your actual take-home and gives every dollar a job. One-time $22.99 (no monthly app fees), with a Free Lite version to try first.</p>
+      <span class="go">Try the Budget Workbook (Free Lite) &rarr;</span>
     </a>
 
   <!-- AT A GLANCE (P2-c) -->

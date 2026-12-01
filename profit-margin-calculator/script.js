@@ -36,6 +36,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var splitRows  = document.getElementById("split-rows");
   var targetRows = document.getElementById("target-rows");
   var marginCell = marginOut.closest(".stat-cell");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn   = document.getElementById("clear-example");
+  var mvbText    = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
 
   // ---------- helpers ----------
   function money2(n) {
@@ -79,6 +83,9 @@ document.addEventListener("DOMContentLoaded", function () {
       breakOut.textContent = "—";
       splitRows.innerHTML = "";
       targetRows.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter selling price for margin";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Track real shop profit in Notion";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -101,6 +108,19 @@ document.addEventListener("DOMContentLoaded", function () {
     marginCell.classList.toggle("pos", profit >= 0);
     markupOut.textContent = cost > 0 ? pct(markup) : "—";
     breakOut.textContent = money2(breakeven);
+
+    if (mvbText) mvbText.textContent = money2(profit) + " profit · " + pct(margin) + " margin";
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = profit > 0
+        ? "Protect your " + money2(profit) + "/unit profit"
+        : "Fix your unit margin before you list";
+    }
+    if (exampleNote) {
+      var isEx = [costEl, priceEl, feePctEl, feeFixEl, targetEl].every(function (el) {
+        return el.value === el.defaultValue;
+      });
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
 
     // where the price goes
     var split = [
@@ -160,8 +180,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { key: "fixed",  el: feeFixEl, min: 0,  max: Infinity },
     { key: "target", el: targetEl, min: 10, max: 85, step: 5 }
   ];
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn    = document.getElementById("reset-inputs");
   var copyBtn     = document.getElementById("copy-link");
+  var printBtn    = document.getElementById("print-results");
   var shareStatus = document.getElementById("share-status");
   var statusTimer = null;
 
@@ -204,6 +226,18 @@ document.addEventListener("DOMContentLoaded", function () {
   FIELDS.forEach(function (f) { if (params.has(f.key)) fromLink[f.key] = params.get(f.key); });
   applyState(fromLink);
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      costEl.value = "";
+      priceEl.value = "";
+      feePctEl.value = "0";
+      feeFixEl.value = "0";
+      render();
+      save();
+      costEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     var changed = FIELDS.some(function (f) { return clean(f, f.el.value) !== clean(f, f.el.defaultValue); });
     // a link view shows the link's numbers, not yours: if any are saved, ask before deleting them
@@ -214,33 +248,50 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   });
 
-  copyBtn.addEventListener("click", function () {
-    var s = readState(), p = new URLSearchParams();
-    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
-    var url = location.origin + location.pathname + "?" + p.toString();
-    function done(ok) {
-      clearTimeout(statusTimer);
-      shareStatus.textContent = ok ? "Link copied" : "Couldn't copy the link";
-      statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
-    }
+  function showStatus(msg) {
+    clearTimeout(statusTimer);
+    shareStatus.textContent = msg;
+    statusTimer = setTimeout(function () { shareStatus.textContent = ""; }, 4000);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
     function fallback() {
       var ta = document.createElement("textarea"), ok = false;
-      ta.value = url;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
-      copyBtn.focus();
-      done(ok);
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
     } else {
       fallback();
     }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Profit Margin Breakdown (" + money2(num(priceEl, 0)) + " price)",
+        "Profit per sale: " + heroProfit.textContent + " (" + marginOut.textContent + " margin)",
+        "Pre-fee markup: " + markupOut.textContent,
+        "Break-even price: " + breakOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
+  }
+  copyBtn.addEventListener("click", function () {
+    var s = readState(), p = new URLSearchParams();
+    FIELDS.forEach(function (f) { p.set(f.key, String(s[f.key])); });
+    var url = location.origin + location.pathname + "?" + p.toString();
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   function onEdit() {
     render();

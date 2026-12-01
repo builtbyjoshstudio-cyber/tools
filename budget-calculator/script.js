@@ -6,9 +6,9 @@
 
 var TYNKR_REGISTRY = {
   hub: "../money/",
-  "freelance-rate-calculator": "../freelance-rate-calculator/index.html",
-  "debt-payoff-calculator": "../debt-payoff-calculator/index.html",
-  "budget-calculator": "../budget-calculator/index.html"
+  "freelance-rate-calculator": "../freelance-rate-calculator/",
+  "debt-payoff-calculator": "../debt-payoff-calculator/",
+  "budget-calculator": "../budget-calculator/"
 };
 function getToolUrl(toolId, params) {
   var base = TYNKR_REGISTRY[toolId] || "../index.html";
@@ -306,34 +306,68 @@ document.addEventListener("DOMContentLoaded", function () {
     calculate();
   });
 
+  var copyResultsBtn = document.getElementById("copy-results");
   var copyBtn = document.getElementById("copy-link");
+  var printBtn = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
   var copyTimer = null;
-  function copied(ok) {
-    copyStatus.textContent = ok ? "Link copied" : "Couldn't copy the link";
+  function showStatus(msg) {
+    copyStatus.textContent = msg;
+    clearTimeout(statusTimerSafe());
+  }
+  function statusTimerSafe() {
+    if (copyTimer) clearTimeout(copyTimer);
+    return null;
+  }
+  function flashStatus(msg) {
+    copyStatus.textContent = msg;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(function () { copyStatus.textContent = ""; }, 3000);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (focusEl) focusEl.focus();
+      flashStatus(ok ? okMsg : errMsg);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flashStatus(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var inc = Math.max(0, num(incomeInput, 0));
+      var n = Math.max(0, num(aNeeds, 0)), w = Math.max(0, num(aWants, 0)), s = Math.max(0, num(aSavings, 0));
+      var pN = inc > 0 ? Math.round(n / inc * 100) : 0;
+      var pW = inc > 0 ? Math.round(w / inc * 100) : 0;
+      var pS = inc > 0 ? Math.round(s / inc * 100) : 0;
+      var lines = [
+        "Budget Breakdown (" + money(inc) + "/mo income)",
+        verdictBig.textContent + ": " + verdictSub.textContent,
+        "Needs: " + money(n) + "/mo (" + pN + "% vs " + Math.round(num(tNeeds, 50)) + "% target)",
+        "Wants: " + money(w) + "/mo (" + pW + "% vs " + Math.round(num(tWants, 30)) + "% target)",
+        "Savings & debt: " + money(s) + "/mo (" + pS + "% vs " + Math.round(num(tSavings, 20)) + "% target)"
+      ];
+      if (unallocOut && unallocOut.textContent) lines.push(unallocOut.textContent);
+      copyText(lines.join("\n"), "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
   }
   copyBtn.addEventListener("click", function () {
     var p = new URLSearchParams();
     NAMES.forEach(function (k) { p.set(k, FIELDS[k].value); });
     var url = location.origin + location.pathname + "?" + p.toString();
-    function fallback() {
-      var ta = document.createElement("textarea");
-      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      document.body.removeChild(ta);
-      copyBtn.focus();
-      copied(ok);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { copied(true); }, fallback);
-    } else {
-      fallback();
-    }
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   calculate();
 });

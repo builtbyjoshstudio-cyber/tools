@@ -46,6 +46,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var downOut   = document.getElementById("down-output");
   var bandsEl   = document.getElementById("bands");
   var splitEl   = document.getElementById("payment-split");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn  = document.getElementById("clear-example");
+  var mvbText   = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var loanLink  = document.getElementById("loan-link");
 
   // ---------- helpers ----------
   function money(n) {
@@ -115,6 +120,10 @@ document.addEventListener("DOMContentLoaded", function () {
       downOut.textContent = "—";
       bandsEl.innerHTML = "";
       splitEl.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter household income for a range";
+      if (funnelEyebrow) funnelEyebrow.textContent = "From price range to keys";
+      if (loanLink) loanLink.href = "../loan-payment-calculator/";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -130,6 +139,10 @@ document.addEventListener("DOMContentLoaded", function () {
       downOut.textContent = "—";
       bandsEl.innerHTML = "";
       splitEl.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Debt/HOA leaves no room — adjust inputs";
+      if (funnelEyebrow) funnelEyebrow.textContent = "From price range to keys";
+      if (loanLink) loanLink.href = "../loan-payment-calculator/";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -148,6 +161,26 @@ document.addEventListener("DOMContentLoaded", function () {
     pitiOut.textContent = money(actualPiti) + "/mo";
     loanOut.textContent = money100(loan);
     downOut.textContent = downPct.toFixed(1) + "%";
+
+    if (mvbText) {
+      mvbText.textContent = money100(price) + " · " + money(actualPiti) + "/mo est.";
+    }
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = price > 0
+        ? "Take your " + money100(price) + " price range to closing"
+        : "From price range to keys";
+    }
+    if (loanLink) {
+      loanLink.href = loan > 0
+        ? "../loan-payment-calculator/?amount=" + encodeURIComponent(Math.round(loan)) + "&apr=" + encodeURIComponent(apr)
+        : "../loan-payment-calculator/";
+    }
+    if (exampleNote) {
+      var isEx = incomeEl.value === incomeEl.defaultValue && debtsEl.value === debtsEl.defaultValue &&
+        downEl.value === downEl.defaultValue && rateEl.value === rateEl.defaultValue &&
+        hoaEl.value === hoaEl.defaultValue && pmiEl.value === pmiEl.defaultValue;
+      exampleNote.style.display = isEx ? "flex" : "none";
+    }
 
     // three budget bands
     bandsEl.innerHTML = BANDS.map(function (b) {
@@ -189,8 +222,10 @@ document.addEventListener("DOMContentLoaded", function () {
   // silently (and older saves without hoa/pmi keep the page defaults).
   var STORE_KEY = "tynkr-home-affordability-calculator-v1";
   var MAX_AMOUNT = 1e9;
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn   = document.getElementById("reset-btn");
   var copyBtn    = document.getElementById("copy-link-btn");
+  var printBtn   = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
   var moreEl     = document.getElementById("more-inputs");
   var statusTimer;
@@ -250,6 +285,17 @@ document.addEventListener("DOMContentLoaded", function () {
     try { apply(sanitize(JSON.parse(localStorage.getItem(STORE_KEY)))); } catch (e) {}
   }
 
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      incomeEl.value = "";
+      debtsEl.value = "0";
+      downEl.value = "0";
+      save();
+      render();
+      incomeEl.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", function () {
     var saved = null; // on a link view the saved numbers aren't the ones shown
     try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
@@ -266,7 +312,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 3000);
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, okMsg, errMsg, focusEl) {
     var ta = document.createElement("textarea");
     var ok = false;
     ta.value = text;
@@ -277,20 +323,38 @@ document.addEventListener("DOMContentLoaded", function () {
     ta.select();
     try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
-    copyBtn.focus();
-    showStatus(ok ? "Link copied" : "Couldn't copy the link");
+    if (focusEl) focusEl.focus();
+    showStatus(ok ? okMsg : errMsg);
+  }
+  function copyText(text, okMsg, errMsg, focusEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); },
+        function () { fallbackCopy(text, okMsg, errMsg, focusEl); });
+    } else {
+      fallbackCopy(text, okMsg, errMsg, focusEl);
+    }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Home Affordability Estimate",
+        "Target home price: " + heroPrice.textContent + " (" + heroSub.textContent + ")",
+        "Est. monthly payment: " + pitiOut.textContent,
+        "Loan amount: " + loanOut.textContent,
+        "Down payment covers: " + downOut.textContent
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
   }
   copyBtn.addEventListener("click", function () {
     var s = current();
     var url = location.origin + location.pathname + "?income=" + s.income + "&debts=" + s.debts +
       "&down=" + s.down + "&rate=" + s.rate + "&hoa=" + s.hoa + "&pmi=" + s.pmi;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { showStatus("Link copied"); },
-        function () { fallbackCopy(url); });
-    } else {
-      fallbackCopy(url);
-    }
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
 
   [incomeEl, debtsEl, downEl, rateEl, hoaEl, pmiEl].forEach(function (el) {
     el.addEventListener("input", render);

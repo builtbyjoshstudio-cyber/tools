@@ -37,6 +37,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var compareOutput = document.getElementById("compare-output");
   var compareRow    = compareOutput ? compareOutput.closest(".anatomy-row") : null;
   var verdict       = document.getElementById("verdict");
+  var exampleNote   = document.getElementById("example-note");
+  var clearBtn      = document.getElementById("clear-example");
+  var mvbText       = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
+  var taxLink       = document.getElementById("tax-link");
 
   var inputs = [targetIncomeInput, expensesInput, taxRateInput, billableInput, weeksInput, compareRateInput];
 
@@ -104,6 +109,25 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (rateSub) {
       rateSub.textContent = "to net " + money(targetIncome) + " after tax, expenses, and non-billable time";
+    }
+    if (mvbText) {
+      mvbText.textContent = money(requiredRate) + "/hr min · " + money(gross) + " gross";
+    }
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = requiredRate > 0
+        ? "Hit your " + money(requiredRate) + "/hr rate & " + money(targetIncome) + " take-home"
+        : "Run the business behind your rate";
+    }
+    if (taxLink) {
+      taxLink.href = preTaxNeeded > 0
+        ? "../quarterly-tax-estimator/?profit=" + Math.round(preTaxNeeded)
+        : "../quarterly-tax-estimator/";
+    }
+    if (exampleNote) {
+      var isEx = [targetIncomeInput, expensesInput, taxRateInput, billableInput, weeksInput, compareRateInput].every(function (el) {
+        return el.value === el.defaultValue;
+      });
+      exampleNote.style.display = isEx ? "flex" : "none";
     }
   }
 
@@ -176,8 +200,21 @@ document.addEventListener("DOMContentLoaded", function () {
     calculate();
   });
 
-  // --- Copy link (only on click; the address bar is never rewritten) ---
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      targetIncomeInput.value = "";
+      expensesInput.value = "";
+      compareRateInput.value = "";
+      save();
+      calculate();
+      targetIncomeInput.focus();
+    });
+  }
+
+  // --- Copy results, Copy link, Print ---
+  var copyResultsBtn = document.getElementById("copy-results");
   var copyBtn = document.getElementById("copy-link");
+  var printBtn = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
   var statusTimer = null;
   function showStatus(msg) {
@@ -185,7 +222,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 4000);
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, okMsg, errMsg, focusEl) {
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
@@ -194,16 +231,30 @@ document.addEventListener("DOMContentLoaded", function () {
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
-    copyBtn.focus();
-    return ok;
+    if (focusEl) focusEl.focus();
+    showStatus(ok ? okMsg : errMsg);
   }
+  function copyText(text, okMsg, errMsg, focusEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, function () { fallbackCopy(text, okMsg, errMsg, focusEl); });
+    } else fallbackCopy(text, okMsg, errMsg, focusEl);
+  }
+  if (copyResultsBtn && copyStatus) copyResultsBtn.addEventListener("click", function () {
+    var text = [
+      "Freelance Rate Estimate",
+      "Minimum rate needed: " + rateOutput.textContent + " (" + rateSub.textContent + ")",
+      "Gross revenue required: " + grossOutput.textContent,
+      "Tax set-aside: " + taxOutput.textContent,
+      "Billable hours/year: " + hoursOutput.textContent,
+      (compareEcho ? compareEcho.textContent + " net take-home: " : "Compare take-home: ") + (compareOutput ? compareOutput.textContent : "")
+    ].join("\n");
+    copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+  });
   if (copyBtn && copyStatus) copyBtn.addEventListener("click", function () {
     var url = location.origin + location.pathname + "?" + new URLSearchParams(currentValues()).toString();
-    function done(ok) { showStatus(ok ? "Link copied" : "Couldn't copy the link"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallbackCopy(url)); });
-    } else done(fallbackCopy(url));
+    copyText(url, "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
 
   calculate();
 });

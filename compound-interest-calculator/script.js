@@ -32,9 +32,15 @@ document.addEventListener("DOMContentLoaded", function () {
   var shareOut   = document.getElementById("share-output");
   var chartEl    = document.getElementById("chart");
   var milestones = document.getElementById("milestones");
+  var copyResultsBtn = document.getElementById("copy-results");
   var resetBtn   = document.getElementById("reset-btn");
   var copyBtn    = document.getElementById("copy-link-btn");
+  var printBtn   = document.getElementById("print-results");
   var copyStatus = document.getElementById("copy-status");
+  var exampleNote = document.getElementById("example-note");
+  var clearBtn   = document.getElementById("clear-example");
+  var mvbText    = document.getElementById("mvb-text");
+  var funnelEyebrow = document.getElementById("funnel-eyebrow");
 
   // ---------- helpers ----------
   function money(n) {
@@ -222,6 +228,9 @@ document.addEventListener("DOMContentLoaded", function () {
       shareOut.textContent = "—";
       chartEl.innerHTML = "";
       milestones.innerHTML = "";
+      if (mvbText) mvbText.textContent = "Enter amount or monthly deposit";
+      if (funnelEyebrow) funnelEyebrow.textContent = "Find money to invest each month";
+      if (exampleNote) exampleNote.style.display = "none";
       return;
     }
 
@@ -243,41 +252,73 @@ document.addEventListener("DOMContentLoaded", function () {
     growthOut.textContent = money(growth);
     shareOut.textContent = share + "%";
 
+    if (mvbText) mvbText.textContent = money(finalBal) + " after " + yearsText(years);
+    if (funnelEyebrow) {
+      funnelEyebrow.textContent = contrib > 0
+        ? "Lock in your " + money(contrib) + "/mo contribution"
+        : "Find money to invest each month";
+    }
+    if (exampleNote) exampleNote.style.display = isDefault(s) ? "flex" : "none";
+
     drawChart(sim.balCurve, sim.contribCurve);
     renderMilestones(sim, rate);
   }
 
-  // ---------- copy link (explicit only; the address bar is never touched) ----------
+  // ---------- copy results, copy link, print ----------
   var statusTimer = null;
   function showStatus(msg) {
     copyStatus.textContent = msg;
     clearTimeout(statusTimer);
     statusTimer = setTimeout(function () { copyStatus.textContent = ""; }, 3000);
   }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    var ok = false;
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "0";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { ok = document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(ta);
-    copyBtn.focus();
-    return ok;
+  function copyText(text, okMsg, errMsg, focusEl) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      var ok = false;
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (focusEl) focusEl.focus();
+      showStatus(ok ? okMsg : errMsg);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showStatus(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  if (copyResultsBtn) {
+    copyResultsBtn.addEventListener("click", function () {
+      var text = [
+        "Compound Interest Projection (" + stageYears.textContent + ")",
+        "Final balance: " + heroBal.textContent + " (" + heroSub.textContent + ")",
+        "You put in: " + contribOut.textContent,
+        "Growth earned: " + growthOut.textContent + " (" + shareOut.textContent + " of balance)"
+      ].join("\n");
+      copyText(text, "Results copied", "Couldn't copy results", copyResultsBtn);
+    });
   }
   copyBtn.addEventListener("click", function () {
-    var link = shareLink();
-    function done(ok) { showStatus(ok ? "Link copied" : "Couldn't copy the link"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).then(function () { done(true); }, function () { done(fallbackCopy(link)); });
-    } else {
-      done(fallbackCopy(link));
-    }
+    copyText(shareLink(), "Link copied", "Couldn't copy the link", copyBtn);
   });
+  if (printBtn) {
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      startEl.value = "";
+      contribEl.value = "";
+      render();
+      save();
+      startEl.focus();
+    });
+  }
 
   resetBtn.addEventListener("click", function () {
     var saved = loadSaved();

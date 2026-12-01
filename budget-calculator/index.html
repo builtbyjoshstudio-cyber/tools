@@ -311,7 +311,7 @@
       </div>
 
       <!-- RESULT: verdict + buckets -->
-      <div class="glass anatomy" id="budget-results">
+      <div class="glass anatomy" id="budget-results" data-print-title="Budget Breakdown">
         <div class="anatomy-stage">
           <span class="stage-label" id="verdict-big">Biggest gap</span>
           <span class="stage-sub" id="verdict-sub">Add your income and spending to see where you stand against the targets.</span>
@@ -326,7 +326,9 @@
         <p class="note" id="unalloc-output"></p>
         <a class="xlink" id="debt-link" href="../debt-payoff-calculator/">Putting money toward debt? See how fast it clears &rarr;</a>
         <div class="tool-actions">
+          <button type="button" class="btn" id="copy-results">Copy results</button>
           <button type="button" class="btn" id="copy-link" aria-label="Copy link to these numbers">Copy link</button>
+          <button type="button" class="btn" id="print-results">Print</button>
           <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
         </div>
       </div>
