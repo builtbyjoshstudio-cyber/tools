@@ -10,18 +10,8 @@
 ::view-transition-new(root) { z-index: 1; }
 ::view-transition-old(root) { z-index: 0; }
 
-/* --- dark = the zodiac edition from the main site (data-theme="cosmic" in tokens.css):
-       indigo ground, gold signal, the nebula glow fixed behind the page, translucent sheets.
-       No star field. kinetic.js sets the attribute when the visitor picks Dark. ------------- */
-[data-theme="cosmic"] body { position: relative; isolation: isolate; }
-[data-theme="cosmic"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(55% 45% at 72% 18%, var(--nebula-1), transparent 62%),
-    radial-gradient(40% 38% at 18% 78%, var(--nebula-2), transparent 62%),
-    radial-gradient(30% 30% at 55% 60%, var(--nebula-3), transparent 60%); }
-[data-theme="cosmic"] :is(.card, .panel, .glass, .glass-panel, .faq details) { background: rgba(18,20,58,.72); border-color: var(--line-2); }
-[data-theme="cosmic"] .card__foot { background: rgba(26,29,77,.7); }
-@media print { [data-theme="cosmic"] body::before { display: none; } }
+/* --- dark = the Tynkr dark slate-navy theme (data-theme="dark" in tokens.css + 32px grid in
+       components.css). kinetic.js sets the attribute when the visitor picks Dark. ------------- */
 
 /* --- top bar: wordmark + line tag, theme switch ---------------------------- */
 .tk-nav { position: static; }
@@ -95,7 +85,7 @@ a.card:hover .card-arrow { transform: translateX(4px); }
 
 /* --- tokens the tools use that Ledger does not define ---------------------------- */
 :root { --warn: #8a5a0b; --r-xs: 6px; --text: var(--ink); --text-soft: var(--muted); }
-[data-theme="cosmic"] { --warn: #e0b85a; }
+[data-theme="dark"] { --warn: #e0a95a; }
 
 /* --- element defaults: the tools were built without heading margins or a text measure --- */
 :where(.tool-shell, .net-band) :is(h1, h2, h3, h4) { margin: 0; color: inherit; }
@@ -140,7 +130,7 @@ a.anatomy-row:hover, a.glass:hover, a.glass-lite:hover, .gear-item:hover { text-
 .primary-btn, .action-btn, .affiliate-btn, .scale-btn, button.glass-lite { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.005em; cursor: pointer; border-radius: var(--r-s); box-shadow: var(--shadow); transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .btn.primary, .primary-btn, .affiliate-btn, .scale-btn.active { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
 .btn.primary:hover, .primary-btn:hover, .affiliate-btn:hover, .gear-item:hover .affiliate-btn { background: #2f5470; border-color: #2f5470; color: #fff; }
-[data-theme="cosmic"] .btn.primary:hover, [data-theme="cosmic"] .primary-btn:hover, [data-theme="cosmic"] .affiliate-btn:hover, [data-theme="cosmic"] .gear-item:hover .affiliate-btn { background: #ffd98a; border-color: #ffd98a; color: #1a1200; }
+[data-theme="dark"] .btn.primary:hover, [data-theme="dark"] .primary-btn:hover, [data-theme="dark"] .affiliate-btn:hover, [data-theme="dark"] .gear-item:hover .affiliate-btn { background: #b6d4ec; border-color: #b6d4ec; color: #1e2a35; }
 .primary-btn { padding: 13px 22px; font-size: 15px; }
 .primary-btn:hover, .action-btn:hover, .scale-btn:hover, button.glass-lite:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
 .action-btn { flex: 1; padding: 12px 16px; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }

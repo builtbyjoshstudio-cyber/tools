@@ -9,10 +9,10 @@
 (function () {
   var doc = document, root = doc.documentElement;
   var ORDER = ['light', 'dark'];
-  // Dark is the zodiac edition's palette from the main site (tokens.css "cosmic"), without the star field
-  var ATTR = { light: 'light', dark: 'cosmic' };
+  // Dark is the Tynkr dark slate-navy palette (tokens.css "dark" + subtle 32px grid)
+  var ATTR = { light: 'light', dark: 'dark' };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function current() { return root.getAttribute('data-theme') === 'cosmic' ? 'dark' : 'light'; }
+  function current() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
 
   /* ---- restore the visitor's own choice ----
      Kept in this browser's localStorage only: not a cookie, never sent anywhere.
