@@ -8,7 +8,7 @@
 - **Founder**: Josh — solo developer, designer, and support contact (`support@builtbyjoshstudio.com`, answered directly by the founder).
 - **Studio network (five canonical sites)**:
   - **Money & Business Calculators (this site)**: https://tools.builtbyjoshstudio.com/money/ · Directory: https://tools.builtbyjoshstudio.com/
-  - **Studio Home, Notion Templates, Workbooks, Planners & Zodiac Art**: https://builtbyjoshstudio.com/ (index: https://builtbyjoshstudio.com/llms.txt)
+  - **Studio Home, Notion Templates, Workbooks & Planners**: https://builtbyjoshstudio.com/ (index: https://builtbyjoshstudio.com/llms.txt)
   - **Tynkr Windows Desktop Apps**: https://tynkr.builtbyjoshstudio.com/ (index: https://tynkr.builtbyjoshstudio.com/llms.txt)
   - **Cooking, Recipes, Cookbook, Videos & Kitchen Calculators**: https://cooking.builtbyjoshstudio.com/ (tools: https://cooking.builtbyjoshstudio.com/tools/, index: https://cooking.builtbyjoshstudio.com/llms.txt)
   - **Fiction by J.S. Warden & Tabletop RPG Tools**: https://writing.builtbyjoshstudio.com/ (tabletop tools: https://writing.builtbyjoshstudio.com/tabletop/, index: https://writing.builtbyjoshstudio.com/llms.txt)
@@ -51,7 +51,7 @@ Privacy-first, local-first Windows software where user data stays on disk (no cl
 
 ## Beyond the Tools
 
-- [Built by Josh Studio](https://builtbyjoshstudio.com/): Notion Creator OS templates ($19.99 / $68.99 stack), 23-tab Ultimate Budget & 15-tab Home Buying Workbooks ($22.99 Excel + Google Sheets), Guided Series print planners, free Lite editions, and zodiac digital art bundles.
+- [Built by Josh Studio](https://builtbyjoshstudio.com/): Notion Creator OS templates ($19.99 / $68.99 stack), 23-tab Ultimate Budget & 15-tab Home Buying Workbooks ($22.99 Excel + Google Sheets), Guided Series print planners, and free Lite editions.
 - [Josh & Jordan's Kitchen & Nước Mắm Cookbook](https://cooking.builtbyjoshstudio.com/): *Nước Mắm: Simple Vietnamese Home Cooking* ($3.49 direct digital / $7.99 paperback) alongside no-talking videos filmed as tight method cuts and minimally cut full-process sessions at normal speed.
 - [J.S. Warden Writing & Interactive Fiction](https://writing.builtbyjoshstudio.com/): *Overlayed Echoes*, *Ebonspire Chronicles*, companion dispatches, and tabletop utilities.
 - [Little Acre Learning](https://littleacrelearning.com/): Children's books and printables — a separate brand of Built by Josh Studio LLC.
